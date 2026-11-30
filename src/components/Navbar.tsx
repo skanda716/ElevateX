@@ -20,7 +20,7 @@ import {
   X,
   Settings
 } from 'lucide-react';
-import { AppLanguage, CustomerTab, ManagementTab, UserProfile, UserRole } from '../types';
+import { AppLanguage, CustomerTab, ManagementTab, RepTab, UserProfile, UserRole } from '../types';
 import { TRANSLATIONS } from '../i18n/translations';
 
 interface NavbarProps {
@@ -28,6 +28,8 @@ interface NavbarProps {
   onChangeRole: (role: UserRole) => void;
   mgmtTab: ManagementTab;
   onChangeMgmtTab: (tab: ManagementTab) => void;
+  repTab: RepTab;
+  onChangeRepTab: (tab: RepTab) => void;
   customerTab: CustomerTab;
   onChangeCustomerTab: (tab: CustomerTab) => void;
   isSettingsOpen: boolean;
@@ -50,19 +52,26 @@ const ROLE_OPTIONS: { id: UserRole; label: string; shortLabel: string; icon: Rea
 ];
 
 const MANAGEMENT_TABS: { id: ManagementTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'overview', label: 'Module 6: Management Dashboard', icon: Layers },
-  { id: 'directory', label: 'Module 1: Lead Capture & Ingestion', icon: Building2 },
-  { id: 'qualification', label: 'Module 2: AI Qualification & XAI', icon: BrainCircuit },
-  { id: 'assignment', label: 'Module 3: Intelligent Assignment', icon: UserCheck },
-  { id: 'copilot', label: 'Module 4: GenAI Acceleration & NBA', icon: Sparkles },
-  { id: 'pipeline', label: 'Module 5: Opportunity Prediction', icon: TrendingUp },
+  { id: 'overview', label: 'Executive Command Center', icon: Layers },
+  { id: 'directory', label: 'Lead Capture & Ingestion', icon: Building2 },
+  { id: 'qualification', label: 'AI Qualification & Explainability', icon: BrainCircuit },
+  { id: 'assignment', label: 'Intelligent Territory Assignment', icon: UserCheck },
+  { id: 'copilot', label: 'GenAI Detailing & Copilot', icon: Sparkles },
+  { id: 'pipeline', label: 'Opportunity & Deal Prediction', icon: TrendingUp },
   { id: 'compliance', label: 'Compliance & Audit Logs', icon: ShieldCheck }
 ];
 
+const REP_TABS: { id: RepTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'accounts', label: 'Territory Accounts', icon: Briefcase },
+  { id: 'route', label: 'Hospital Visits & Route', icon: Clock },
+  { id: 'copilot', label: 'Pre-Call Detailing Intelligence', icon: Sparkles },
+  { id: 'performance', label: 'Quota & Performance', icon: TrendingUp }
+];
+
 const CUSTOMER_TABS: { id: CustomerTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'requests', label: 'Clinical Inquiries', icon: Clock },
+  { id: 'requests', label: 'Clinical Inquiries & Samples', icon: Clock },
   { id: 'clinical_docs', label: 'Scientific Dossiers', icon: FileText },
-  { id: 'consent', label: 'Consent Preferences', icon: ShieldCheck }
+  { id: 'consent', label: 'Consent & Privacy Preferences', icon: ShieldCheck }
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -70,6 +79,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onChangeRole,
   mgmtTab,
   onChangeMgmtTab,
+  repTab,
+  onChangeRepTab,
   customerTab,
   onChangeCustomerTab,
   isSettingsOpen,
@@ -211,6 +222,40 @@ export const Navbar: React.FC<NavbarProps> = ({
                         ? 'bg-teal-500/15 text-teal-400 border border-teal-500/30'
                         : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
                       }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    {!compact && <span className="truncate">{tab.label}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {currentRole === 'rep' && (
+          <div>
+            {!compact && (
+              <p className="px-2.5 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                Medical Rep Navigation
+              </p>
+            )}
+            <div className="space-y-1">
+              {REP_TABS.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = !isSettingsOpen && repTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => {
+                      onChangeRepTab(tab.id);
+                      setMobileOpen(false);
+                    }}
+                    title={tab.label}
+                    className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2 rounded-xl text-xs font-semibold transition-all ${
+                      isActive
+                        ? 'bg-teal-500/15 text-teal-400 border border-teal-500/30 font-bold'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
+                    }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
                     {!compact && <span className="truncate">{tab.label}</span>}

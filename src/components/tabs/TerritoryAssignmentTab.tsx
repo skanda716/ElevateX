@@ -92,7 +92,7 @@ export const TerritoryAssignmentTab: React.FC<TerritoryAssignmentTabProps> = ({
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-semibold mb-2">
               <UserCheck className="w-3.5 h-3.5" />
-              Module 3 • Intelligent Lead Assignment Engine
+              Intelligent Lead Assignment Engine
             </div>
             <h2 className="text-xl font-bold text-white tracking-tight">
               Territory, Specialization & Workload Matching Algorithm

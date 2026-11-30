@@ -13,19 +13,24 @@ import {
   FileText, 
   Search, 
   CheckSquare, 
-  Square,
-  AlertCircle,
-  TrendingUp,
-  Briefcase,
-  ChevronRight,
-  Send
+  Square, 
+  TrendingUp, 
+  Briefcase, 
+  ChevronRight, 
+  Send,
+  Target,
+  BarChart3,
+  Flame,
+  ShieldCheck,
+  Compass
 } from 'lucide-react';
-import { Lead, SalesRep, RepVisitTask } from '../../types';
+import { Lead, SalesRep, RepVisitTask, RepTab } from '../../types';
 import { INITIAL_REP_VISITS } from '../../data/mockData';
 
 interface MedicalRepDashboardProps {
   currentRep: SalesRep;
   leads: Lead[];
+  activeTab?: RepTab;
   onSelectLead: (lead: Lead) => void;
   onOpenCopilot: (lead: Lead) => void;
   onOpenCapture: () => void;
@@ -34,6 +39,7 @@ interface MedicalRepDashboardProps {
 export const MedicalRepDashboard: React.FC<MedicalRepDashboardProps> = ({
   currentRep,
   leads,
+  activeTab = 'accounts',
   onSelectLead,
   onOpenCopilot,
   onOpenCapture
@@ -99,9 +105,9 @@ export const MedicalRepDashboard: React.FC<MedicalRepDashboardProps> = ({
         </div>
 
         {/* Rep Quota Metrics */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <div className="bg-slate-900/80 px-3.5 py-2 rounded-xl border border-slate-800 text-center">
-            <span className="text-[10px] text-slate-400 uppercase font-semibold">Active Accounts</span>
+            <span className="text-[10px] text-slate-400 uppercase font-semibold">Assigned Accounts</span>
             <div className="text-lg font-black text-white">{myAssignedLeads.length}</div>
           </div>
           <div className="bg-slate-900/80 px-3.5 py-2 rounded-xl border border-slate-800 text-center">
@@ -109,12 +115,12 @@ export const MedicalRepDashboard: React.FC<MedicalRepDashboardProps> = ({
             <div className="text-lg font-black text-emerald-400">{currentRep.winRate}%</div>
           </div>
           <div className="bg-slate-900/80 px-3.5 py-2 rounded-xl border border-slate-800 text-center">
-            <span className="text-[10px] text-slate-400 uppercase font-semibold">Q3 Quota</span>
+            <span className="text-[10px] text-slate-400 uppercase font-semibold">Quarter Quota</span>
             <div className="text-lg font-black text-cyan-400">{currentRep.quarterlyQuotaAchieved}%</div>
           </div>
 
           <button
-            onClick={() => onOpenCopilot(myAssignedLeads[0])}
+            onClick={() => onOpenCopilot(myAssignedLeads[0] || leads[0])}
             className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-teal-500 text-slate-950 text-xs font-bold hover:bg-teal-400 active:scale-95 transition-all shadow-md shadow-teal-500/20"
           >
             <Sparkles className="w-4 h-4" />
@@ -123,235 +129,288 @@ export const MedicalRepDashboard: React.FC<MedicalRepDashboardProps> = ({
         </div>
       </div>
 
-      {/* Main Grid: Left Daily Call Planner & Pre-Meeting Brief, Right Assigned Leads */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        {/* Left Column: Daily Hospital Beat & Call Planner (6 cols) */}
-        <div className="lg:col-span-6 space-y-4">
-          
-          <div className="glass-card p-5 rounded-xl border border-slate-800">
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+      {/* Standalone Route & Hospital Visits Tab */}
+      {activeTab === 'route' && (
+        <div className="space-y-4">
+          <div className="glass-panel p-5 rounded-2xl border border-slate-800">
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-teal-400" />
-                <h3 className="text-xs font-bold text-white">
-                  Today's Field Route & Hospital Beat Schedule
-                </h3>
+                <Compass className="w-5 h-5 text-teal-400" />
+                <div>
+                  <h2 className="text-sm font-bold text-white">Daily Hospital Route & Visit Schedule</h2>
+                  <p className="text-xs text-slate-400">Optimized itinerary minimizing intra-city travel time</p>
+                </div>
               </div>
-              <span className="text-[10px] font-mono text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded">
+              <span className="text-xs font-mono text-teal-400 bg-teal-500/10 px-3 py-1 rounded-full border border-teal-500/20">
                 {visits.filter(v => v.completed).length}/{visits.length} Completed
               </span>
             </div>
 
-            <div className="space-y-3">
-              {visits.map(visit => {
-                const isSelected = visit.id === selectedVisit.id;
-
-                return (
-                  <div
-                    key={visit.id}
-                    onClick={() => setSelectedVisitId(visit.id)}
-                    className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
-                      isSelected 
-                        ? 'border-teal-500 bg-teal-950/20 shadow-md' 
-                        : 'border-slate-800/80 bg-slate-900/50 hover:border-slate-700'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-start gap-2.5">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleVisitComplete(visit.id);
-                          }}
-                          className="mt-0.5 text-slate-400 hover:text-teal-400 transition-colors"
-                        >
-                          {visit.completed ? (
-                            <CheckSquare className="w-4 h-4 text-emerald-400" />
-                          ) : (
-                            <Square className="w-4 h-4" />
-                          )}
-                        </button>
-
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className={`text-xs font-bold ${visit.completed ? 'line-through text-slate-500' : 'text-white'}`}>
-                              {visit.organizationName}
-                            </span>
-                            <span className={`px-1.5 py-0.2 text-[9px] font-bold rounded ${
-                              visit.priority === 'Urgent' ? 'bg-rose-500/20 text-rose-400' : 'bg-slate-800 text-slate-300'
-                            }`}>
-                              {visit.priority}
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-slate-400 mt-0.5">
-                            {visit.contactPerson} ({visit.designation})
-                          </p>
-                          <p className="text-[10px] text-teal-400 flex items-center gap-1 mt-1">
-                            <Clock className="w-3 h-3" /> {visit.timeSlot} • <MapPin className="w-3 h-3 ml-1" /> {visit.department}
-                          </p>
-                        </div>
-                      </div>
-
-                      <ChevronRight className="w-4 h-4 text-slate-600 shrink-0" />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Pre-Meeting Clinical Brief & Objection Handler */}
-          {selectedVisit && (
-            <div className="glass-card p-5 rounded-xl border border-teal-500/30 bg-gradient-to-br from-slate-900/90 to-teal-950/20">
-              <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-800 text-xs">
-                <span className="font-bold text-teal-400 flex items-center gap-1.5">
-                  <FileText className="w-4 h-4" /> Pre-Meeting Clinical Briefing Dossier
-                </span>
-                <span className="text-[10px] text-slate-400">{selectedVisit.organizationName}</span>
-              </div>
-
-              <div className="space-y-2.5 text-xs">
-                <div>
-                  <span className="text-slate-400 block text-[11px] font-medium">Objective of Hospital Discussion:</span>
-                  <p className="text-white font-semibold">{selectedVisit.purpose}</p>
-                </div>
-
-                <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800 text-[11px] text-slate-300 space-y-1.5">
-                  <span className="text-teal-400 font-bold block">Key Value Points to Highlight:</span>
-                  <p>• Emphasize FDA & CDSCO certified turnaround time of 4 hours for emergency assays.</p>
-                  <p>• Zero cold-chain compromise guarantee backed by continuous digital data-loggers.</p>
-                  <p>• 18% savings over existing institutional list prices with bulk hospital formulary agreement.</p>
-                </div>
-
-                <div className="pt-2 flex items-center gap-2">
-                  <button
-                    onClick={() => {
-                      const matchedLead = leads.find(l => l.organizationName.includes(selectedVisit.organizationName.split(' ')[0]));
-                      if (matchedLead) onOpenCopilot(matchedLead);
-                    }}
-                    className="flex-1 py-2 rounded-lg bg-teal-500 text-slate-950 font-bold text-xs hover:bg-teal-400 transition-all flex items-center justify-center gap-1.5 shadow-md shadow-teal-500/20"
-                  >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    Draft Clinical Email / WhatsApp Pitch
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-        </div>
-
-        {/* Right Column: Assigned Accounts & Lead Follow-Up Queue (6 cols) */}
-        <div className="lg:col-span-6 space-y-4">
-          
-          <div className="glass-card p-5 rounded-xl border border-slate-800">
-            
-            {/* Header + Filters */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-3 mb-3 border-b border-slate-800 gap-2">
-              <div>
-                <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <Briefcase className="w-4 h-4 text-teal-400" />
-                  My Territory Account Pipeline
-                </h3>
-                <span className="text-[11px] text-slate-400">{myAssignedLeads.length} Healthcare Accounts Assigned</span>
-              </div>
-
-              <div className="flex items-center gap-1 text-[11px]">
-                <button
-                  onClick={() => setActiveFilter('all')}
-                  className={`px-2 py-1 rounded ${activeFilter === 'all' ? 'bg-teal-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300'}`}
-                >
-                  All ({myAssignedLeads.length})
-                </button>
-                <button
-                  onClick={() => setActiveFilter('hot')}
-                  className={`px-2 py-1 rounded ${activeFilter === 'hot' ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300'}`}
-                >
-                  Hot Tiers
-                </button>
-                <button
-                  onClick={() => setActiveFilter('stalled')}
-                  className={`px-2 py-1 rounded ${activeFilter === 'stalled' ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300'}`}
-                >
-                  Stalled
-                </button>
-              </div>
-            </div>
-
-            {/* Quick Search */}
-            <div className="relative mb-3">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search assigned doctors, hospitals, drugs..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-900 border border-slate-800 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-teal-500"
-              />
-            </div>
-
-            {/* Accounts List */}
-            <div className="space-y-2.5 max-h-[58vh] overflow-y-auto">
-              {filteredLeads.map(lead => (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {visits.map((visit, idx) => (
                 <div
-                  key={lead.id}
-                  onClick={() => onSelectLead(lead)}
-                  className="p-3 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-teal-500/50 transition-all cursor-pointer group"
+                  key={visit.id}
+                  onClick={() => setSelectedVisitId(visit.id)}
+                  className={`p-4 rounded-xl border transition-all cursor-pointer ${
+                    visit.id === selectedVisit.id
+                      ? 'border-teal-500 bg-teal-950/20 shadow-lg'
+                      : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
+                  }`}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <h4 className="text-xs font-bold text-white group-hover:text-teal-400 transition-colors">
-                          {lead.organizationName}
-                        </h4>
-                        <span className={`px-1.5 py-0.2 text-[9px] font-bold rounded ${
-                          lead.tier === 'Hot' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'
-                        }`}>
-                          {lead.tier}
-                        </span>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleVisitComplete(visit.id);
+                        }}
+                        className="mt-1 text-slate-400 hover:text-teal-400"
+                      >
+                        {visit.completed ? (
+                          <CheckSquare className="w-5 h-5 text-emerald-400" />
+                        ) : (
+                          <Square className="w-5 h-5" />
+                        )}
+                      </button>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-slate-500">Stop #{idx + 1}</span>
+                          <span className={`text-sm font-bold ${visit.completed ? 'line-through text-slate-500' : 'text-white'}`}>
+                            {visit.organizationName}
+                          </span>
+                          <span className={`px-2 py-0.5 text-[10px] font-bold rounded ${
+                            visit.priority === 'Urgent' ? 'bg-rose-500/20 text-rose-400' : 'bg-slate-800 text-slate-300'
+                          }`}>
+                            {visit.priority}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-300 mt-1">
+                          {visit.contactPerson} • <span className="text-slate-400">{visit.designation}</span>
+                        </p>
+                        <p className="text-xs text-teal-400 flex items-center gap-2 mt-1.5">
+                          <Clock className="w-3.5 h-3.5" /> {visit.timeSlot}
+                          <MapPin className="w-3.5 h-3.5 ml-2" /> {visit.department}
+                        </p>
+                        <p className="text-[11px] text-slate-400 italic mt-2 bg-slate-950/50 p-2 rounded-lg border border-slate-800/80">
+                          Goal: {visit.purpose}
+                        </p>
                       </div>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
-                        {lead.contactPerson} • {lead.designation}
-                      </p>
-                      <p className="text-[10px] text-slate-500 line-clamp-1 mt-0.5">
-                        {lead.productInterest}
-                      </p>
                     </div>
-
-                    <div className="text-right shrink-0">
-                      <span className="text-xs font-mono font-bold text-teal-400">
-                        {lead.qualificationScore}/100
-                      </span>
-                      <p className="text-[10px] text-slate-500 font-mono">${lead.estimatedValue.toLocaleString()}</p>
-                    </div>
-                  </div>
-
-                  {/* Next Best Action Button */}
-                  <div className="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
-                    <span className="text-teal-300 text-[10px] flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-teal-400" />
-                      NBA: {lead.nextBestAction.urgency}
-                    </span>
-
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onOpenCopilot(lead);
-                      }}
-                      className="px-2.5 py-1 rounded bg-teal-500/20 text-teal-300 hover:bg-teal-500/30 font-semibold text-[10px] transition-all flex items-center gap-1"
-                    >
-                      <Send className="w-3 h-3" /> Execute Action
-                    </button>
                   </div>
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+      )}
 
+      {/* Standalone Pre-Call Detailing Intelligence Tab */}
+      {activeTab === 'copilot' && (
+        <div className="space-y-4">
+          <div className="glass-panel p-6 rounded-2xl border border-teal-500/30 bg-gradient-to-br from-slate-900 via-teal-950/20 to-slate-900">
+            <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-800">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-teal-400" />
+                <div>
+                  <h2 className="text-base font-bold text-white">Pre-Meeting Clinical Detailing Briefings</h2>
+                  <p className="text-xs text-slate-400">Targeted talking points and pharmacoeconomic objection handlers</p>
+                </div>
+              </div>
+              <span className="text-xs px-3 py-1 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20 font-semibold">
+                Account: {selectedVisit.organizationName}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
+                  <span className="text-xs font-bold text-teal-400 uppercase tracking-wider block mb-2">
+                    Clinical Objective & Discussion Target
+                  </span>
+                  <p className="text-sm font-semibold text-white leading-relaxed">
+                    {selectedVisit.purpose}
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+                  <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider block mb-2">
+                    Key Value Points to Deliver
+                  </span>
+                  <p className="text-xs text-slate-300">• Emphasize FDA & CDSCO certified turnaround time of 4 hours for emergency assays.</p>
+                  <p className="text-xs text-slate-300">• Zero cold-chain compromise guarantee backed by continuous digital data-loggers.</p>
+                  <p className="text-xs text-slate-300">• 18% savings over existing institutional list prices with bulk hospital formulary agreement.</p>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+                  <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider block mb-2">
+                    Anticipated Committee Objections
+                  </span>
+                  <div className="p-2.5 rounded-lg bg-slate-950/70 text-xs text-slate-300 border border-slate-800">
+                    <strong className="text-amber-400 block mb-0.5">Price & Budget Objection:</strong>
+                    "We have already negotiated institutional discount contracts with our primary supplier."
+                    <p className="text-teal-300 mt-1 italic font-medium">Handler: Present pharmacoeconomic bundle reducing readmission penalties and lowering per-patient episode costs.</p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => {
+                    const matchedLead = leads.find(l => l.organizationName.includes(selectedVisit.organizationName.split(' ')[0])) || leads[0];
+                    if (matchedLead) onOpenCopilot(matchedLead);
+                  }}
+                  className="w-full py-3 rounded-xl bg-teal-500 text-slate-950 font-bold text-xs hover:bg-teal-400 active:scale-95 transition-all flex items-center justify-center gap-2 shadow-lg shadow-teal-500/20"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  Generate AI Clinical Pitch / Email Draft
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Standalone Quota & Performance Analytics Tab */}
+      {activeTab === 'performance' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="glass-card p-5 rounded-2xl border border-slate-800">
+              <span className="text-xs text-slate-400 font-semibold uppercase">Quarterly Quota</span>
+              <div className="text-3xl font-black text-cyan-400 mt-1">{currentRep.quarterlyQuotaAchieved}%</div>
+              <div className="w-full bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
+                <div className="bg-cyan-400 h-full rounded-full" style={{ width: `${Math.min(currentRep.quarterlyQuotaAchieved, 100)}%` }}></div>
+              </div>
+            </div>
+
+            <div className="glass-card p-5 rounded-2xl border border-slate-800">
+              <span className="text-xs text-slate-400 font-semibold uppercase">Overall Win Rate</span>
+              <div className="text-3xl font-black text-emerald-400 mt-1">{currentRep.winRate}%</div>
+              <p className="text-[11px] text-slate-400 mt-2">+6% higher than territory regional average</p>
+            </div>
+
+            <div className="glass-card p-5 rounded-2xl border border-slate-800">
+              <span className="text-xs text-slate-400 font-semibold uppercase">Active Opportunities</span>
+              <div className="text-3xl font-black text-white mt-1">{myAssignedLeads.length}</div>
+              <p className="text-[11px] text-teal-400 mt-2">{myAssignedLeads.filter(l => l.tier === 'Hot').length} Hot Institutional Leads</p>
+            </div>
+
+            <div className="glass-card p-5 rounded-2xl border border-slate-800">
+              <span className="text-xs text-slate-400 font-semibold uppercase">Capacity Utilization</span>
+              <div className="text-3xl font-black text-teal-300 mt-1">
+                {Math.round((currentRep.currentWorkload / currentRep.maxCapacity) * 100)}%
+              </div>
+              <p className="text-[11px] text-slate-400 mt-2">{currentRep.currentWorkload} of {currentRep.maxCapacity} max capacity</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Standalone Territory Accounts Tab (or Default) */}
+      {(activeTab === 'accounts' || !activeTab) && (
+        <div className="glass-card p-5 rounded-2xl border border-slate-800 space-y-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-3 border-b border-slate-800 gap-3">
+            <div>
+              <h2 className="text-sm font-bold text-white flex items-center gap-2">
+                <Briefcase className="w-4 h-4 text-teal-400" />
+                <span>My Territory Account Pipeline & Action Queue</span>
+              </h2>
+              <span className="text-xs text-slate-400">{myAssignedLeads.length} Institutional Accounts Assigned</span>
+            </div>
+
+            <div className="flex items-center gap-1.5 text-xs">
+              <button
+                onClick={() => setActiveFilter('all')}
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
+                  activeFilter === 'all' ? 'bg-teal-500 text-slate-950 font-bold' : 'bg-slate-900 text-slate-400 hover:text-white'
+                }`}
+              >
+                All ({myAssignedLeads.length})
+              </button>
+              <button
+                onClick={() => setActiveFilter('hot')}
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
+                  activeFilter === 'hot' ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-900 text-slate-400 hover:text-white'
+                }`}
+              >
+                Hot Tiers ({myAssignedLeads.filter(l => l.tier === 'Hot').length})
+              </button>
+              <button
+                onClick={() => setActiveFilter('stalled')}
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
+                  activeFilter === 'stalled' ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-900 text-slate-400 hover:text-white'
+                }`}
+              >
+                Stalled ({myAssignedLeads.filter(l => l.stalledWarning).length})
+              </button>
+            </div>
           </div>
 
-        </div>
+          {/* Search bar */}
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search assigned clinicians, hospitals, therapeutic formulary..."
+              className="w-full pl-10 pr-4 py-2 text-xs bg-slate-900 border border-slate-800 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-teal-500"
+            />
+          </div>
 
-      </div>
+          {/* Accounts Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-1">
+            {filteredLeads.map(lead => (
+              <div
+                key={lead.id}
+                onClick={() => onSelectLead(lead)}
+                className="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-teal-500/50 transition-all cursor-pointer group flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h4 className="text-sm font-bold text-white group-hover:text-teal-400 transition-colors">
+                        {lead.organizationName}
+                      </h4>
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        {lead.contactPerson} • {lead.designation}
+                      </p>
+                    </div>
+                    <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
+                      lead.tier === 'Hot' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                    }`}>
+                      {lead.tier}
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-teal-300 mt-2 font-medium">
+                    Interest: {lead.productInterest}
+                  </p>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                  <div>
+                    <span className="text-[10px] text-slate-500 block">AI Score</span>
+                    <span className="font-mono font-bold text-teal-400">{lead.qualificationScore}/100</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-500 block">Opportunity</span>
+                    <span className="font-mono font-bold text-white">${lead.estimatedValue.toLocaleString()}</span>
+                  </div>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenCopilot(lead);
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-teal-500/20 hover:bg-teal-500/30 text-teal-300 font-semibold text-xs flex items-center gap-1 transition-all"
+                  >
+                    <Send className="w-3 h-3" /> Action
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
     </div>
   );

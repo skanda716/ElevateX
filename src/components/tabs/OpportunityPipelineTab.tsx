@@ -57,7 +57,7 @@ export const OpportunityPipelineTab: React.FC<OpportunityPipelineTabProps> = ({
         <div>
           <h2 className="text-base font-bold text-white flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-teal-400" />
-            <span>Opportunity Pipeline & Conversion Prediction (Module 5 & 6)</span>
+            <span>Opportunity Pipeline & Conversion Prediction</span>
           </h2>
           <p className="text-xs text-slate-400">
             Track deals through sales acceleration stages with ML conversion probability & risk indicators

@@ -23,6 +23,7 @@ import {
   ActivityEvent,
   UserRole,
   ManagementTab,
+  RepTab,
   CustomerTab,
   AppTheme,
   AppLanguage,
@@ -68,6 +69,7 @@ export const App: React.FC = () => {
   // Active User Persona Role: Management | Medical Rep | Customer
   const [currentRole, setCurrentRole] = useState<UserRole>('management');
   const [mgmtTab, setMgmtTab] = useState<ManagementTab>('overview');
+  const [repTab, setRepTab] = useState<RepTab>('accounts');
   const [customerTab, setCustomerTab] = useState<CustomerTab>('requests');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
@@ -257,6 +259,11 @@ export const App: React.FC = () => {
           setMgmtTab(tab);
           setIsSettingsOpen(false);
         }}
+        repTab={repTab}
+        onChangeRepTab={(tab) => {
+          setRepTab(tab);
+          setIsSettingsOpen(false);
+        }}
         customerTab={customerTab}
         onChangeCustomerTab={(tab) => {
           setCustomerTab(tab);
@@ -356,6 +363,7 @@ export const App: React.FC = () => {
                 <MedicalRepDashboard
                   currentRep={effectiveCurrentRep}
                   leads={leads}
+                  activeTab={repTab}
                   onSelectLead={handleSelectLead}
                   onOpenCopilot={handleOpenCopilotForLead}
                   onOpenCapture={() => setIsCaptureModalOpen(true)}

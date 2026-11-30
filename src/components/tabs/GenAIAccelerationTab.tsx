@@ -89,7 +89,7 @@ AI Lead Qualification Index: ${activeLead.qualificationScore}/100 (Priority: ${a
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-semibold mb-3">
             <Sparkles className="w-3.5 h-3.5" />
-            Module 4 • Opportunity Acceleration Using Generative AI
+            Opportunity Acceleration Using Generative AI
           </div>
           <h2 className="text-xl font-bold text-white tracking-tight">
             Generative AI Sales Copilot & Next Best Action Engine

@@ -57,6 +57,8 @@ export type ManagementTab =
   | 'copilot'
   | 'compliance';
 
+export type RepTab = 'accounts' | 'route' | 'copilot' | 'performance';
+
 export type CustomerTab = 'requests' | 'clinical_docs' | 'consent';
 
 export interface ScoreBreakdownItem {

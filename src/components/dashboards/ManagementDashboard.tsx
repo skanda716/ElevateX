@@ -186,7 +186,7 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
         return (
           <div className="space-y-6">
 
-            {/* Module 6 Row 1: Qualification & Funnel Breakdown + Lead Source Effectiveness */}
+            {/* Executive Row 1: Qualification & Funnel Breakdown + Lead Source Effectiveness */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Qualified vs Unqualified & Funnel */}
               <div className="glass-card p-5 rounded-xl border border-slate-800 space-y-4">
@@ -286,7 +286,7 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
               </div>
             </div>
 
-            {/* Module 6 Row 2: Leads Pending Assignment + Stalled Opportunities Radar */}
+            {/* Executive Row 2: Leads Pending Assignment + Stalled Opportunities Radar */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Leads Pending Assignment */}
               <div className="glass-card p-5 rounded-xl border border-slate-800">
@@ -392,7 +392,7 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
               </div>
             </div>
 
-            {/* Module 6 Row 3: Territory-Wise Performance Matrix */}
+            {/* Executive Row 3: Territory-Wise Performance Matrix */}
             <div className="glass-card p-5 rounded-xl border border-slate-800">
               <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
                 <div className="flex items-center gap-2">
@@ -439,7 +439,7 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
               </div>
             </div>
 
-            {/* Module 6 Row 4: Representative Workload & Quota Distribution */}
+            {/* Executive Row 4: Representative Workload & Quota Distribution */}
             <div className="glass-card p-5 rounded-xl border border-slate-800">
               <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
                 <h3 className="text-xs font-bold text-white">
