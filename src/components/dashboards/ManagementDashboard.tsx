@@ -1,22 +1,17 @@
 import React, { useState } from 'react';
-import { 
-  Building2, 
-  BrainCircuit, 
-  UserCheck, 
-  Sparkles, 
-  TrendingUp, 
-  ShieldCheck, 
-  ShieldAlert,
-  Sliders, 
-  Award, 
-  Layers, 
-  CheckCircle2, 
+import {
+  Sparkles,
+  CheckCircle2,
   AlertTriangle,
-  ArrowRight,
   GitMerge,
-  Cpu
+  Cpu,
+  BarChart3,
+  Globe,
+  UserPlus,
+  Layers,
+  MapPin
 } from 'lucide-react';
-import { Lead, SalesRep, ActivityEvent, LeadStage } from '../../types';
+import { Lead, SalesRep, ActivityEvent, LeadStage, ManagementTab } from '../../types';
 import { MetricsOverview } from '../MetricsOverview';
 import { LeadDirectoryTab } from '../tabs/LeadDirectoryTab';
 import { AIQualificationTab } from '../tabs/AIQualificationTab';
@@ -29,6 +24,7 @@ interface ManagementDashboardProps {
   leads: Lead[];
   salesReps: SalesRep[];
   activities: ActivityEvent[];
+  activeTab?: ManagementTab;
   onSelectLead: (lead: Lead) => void;
   onOpenAssign: (lead: Lead) => void;
   onOpenCopilot: (lead: Lead) => void;
@@ -41,6 +37,7 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
   leads,
   salesReps,
   activities,
+  activeTab = 'overview',
   onSelectLead,
   onOpenAssign,
   onOpenCopilot,
@@ -48,9 +45,7 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
   onAssignLead,
   onUpdateStage
 }) => {
-  const [mgmtTab, setMgmtTab] = useState<
-    'overview' | 'directory' | 'qualification' | 'assignment' | 'copilot' | 'pipeline' | 'compliance'
-  >('overview');
+  const mgmtTab = activeTab;
 
   const [isBatchSolving, setIsBatchSolving] = useState(false);
   const [batchSolvedMessage, setBatchSolvedMessage] = useState<string | null>(null);
@@ -117,100 +112,367 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
       {/* High-Level Metrics Overview */}
       <MetricsOverview leads={leads} />
 
-      {/* Sub-Navigation for Management with Explicit Module Mapping */}
-      <div className="border-b border-slate-800 flex items-center gap-2 overflow-x-auto pb-1 text-xs font-semibold">
-        <button
-          onClick={() => setMgmtTab('overview')}
-          className={`flex items-center gap-1.5 py-2.5 px-3.5 border-b-2 rounded-t-lg transition-all whitespace-nowrap ${
-            mgmtTab === 'overview'
-              ? 'border-teal-400 text-teal-400 bg-teal-500/10'
-              : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Layers className="w-3.5 h-3.5" />
-          <span>Module 6: Management Dashboard</span>
-        </button>
-
-        <button
-          onClick={() => setMgmtTab('directory')}
-          className={`flex items-center gap-1.5 py-2.5 px-3.5 border-b-2 rounded-t-lg transition-all whitespace-nowrap ${
-            mgmtTab === 'directory'
-              ? 'border-teal-400 text-teal-400 bg-teal-500/10'
-              : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Building2 className="w-3.5 h-3.5" />
-          <span>Module 1: Lead Capture & Ingestion</span>
-        </button>
-
-        <button
-          onClick={() => setMgmtTab('qualification')}
-          className={`flex items-center gap-1.5 py-2.5 px-3.5 border-b-2 rounded-t-lg transition-all whitespace-nowrap ${
-            mgmtTab === 'qualification'
-              ? 'border-teal-400 text-teal-400 bg-teal-500/10'
-              : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <BrainCircuit className="w-3.5 h-3.5" />
-          <span>Module 2: AI Qualification & XAI</span>
-        </button>
-
-        <button
-          onClick={() => setMgmtTab('assignment')}
-          className={`flex items-center gap-1.5 py-2.5 px-3.5 border-b-2 rounded-t-lg transition-all whitespace-nowrap ${
-            mgmtTab === 'assignment'
-              ? 'border-teal-400 text-teal-400 bg-teal-500/10'
-              : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <UserCheck className="w-3.5 h-3.5" />
-          <span>Module 3: Intelligent Assignment</span>
-        </button>
-
-        <button
-          onClick={() => setMgmtTab('copilot')}
-          className={`flex items-center gap-1.5 py-2.5 px-3.5 border-b-2 rounded-t-lg transition-all whitespace-nowrap ${
-            mgmtTab === 'copilot'
-              ? 'border-teal-400 text-teal-400 bg-teal-500/10'
-              : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Module 4: GenAI Acceleration & NBA</span>
-        </button>
-
-        <button
-          onClick={() => setMgmtTab('pipeline')}
-          className={`flex items-center gap-1.5 py-2.5 px-3.5 border-b-2 rounded-t-lg transition-all whitespace-nowrap ${
-            mgmtTab === 'pipeline'
-              ? 'border-teal-400 text-teal-400 bg-teal-500/10'
-              : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <TrendingUp className="w-3.5 h-3.5" />
-          <span>Module 5: Opportunity Prediction</span>
-        </button>
-
-        <button
-          onClick={() => setMgmtTab('compliance')}
-          className={`flex items-center gap-1.5 py-2.5 px-3.5 border-b-2 rounded-t-lg transition-all whitespace-nowrap ${
-            mgmtTab === 'compliance'
-              ? 'border-teal-400 text-teal-400 bg-teal-500/10'
-              : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <ShieldCheck className="w-3.5 h-3.5" />
-          <span>Compliance & Audit Logs</span>
-        </button>
-      </div>
-
       {/* Tab Panels */}
-      {mgmtTab === 'overview' && (
-        <div className="space-y-6">
-          
-          {/* Executive Row: Duplicate Review Queue & Stalled Opportunities Radar */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            
+      {mgmtTab === 'overview' && (() => {
+        const qualifiedLeads = leads.filter(
+          l => l.qualificationScore >= 70 && l.stage !== 'Disqualified'
+        );
+        const unqualifiedLeads = leads.filter(
+          l => l.qualificationScore < 70 || l.stage === 'Disqualified'
+        );
+        const pendingAssignmentLeads = leads.filter(
+          l => !l.assignedRepId && l.stage !== 'Disqualified'
+        );
+        const qualifiedPct = leads.length
+          ? Math.round((qualifiedLeads.length / leads.length) * 100)
+          : 0;
+
+        // Funnel counts
+        const stageList: LeadStage[] = [
+          'Capture',
+          'Enriched',
+          'AI Qualified',
+          'Assigned',
+          'Clinical Discussion',
+          'Proposal',
+          'Won'
+        ];
+
+        // Lead source effectiveness grouped by channel
+        const channelMap = leads.reduce<Record<string, { count: number; qualified: number; scoreSum: number; value: number }>>(
+          (acc, lead) => {
+            if (!acc[lead.channel]) {
+              acc[lead.channel] = { count: 0, qualified: 0, scoreSum: 0, value: 0 };
+            }
+            acc[lead.channel].count += 1;
+            if (lead.qualificationScore >= 70) acc[lead.channel].qualified += 1;
+            acc[lead.channel].scoreSum += lead.qualificationScore;
+            acc[lead.channel].value += lead.estimatedValue;
+            return acc;
+          },
+          {}
+        );
+        const channelStats = Object.entries(channelMap).sort((a, b) => b[1].value - a[1].value);
+
+        // Territory-wise performance grouped from leads
+        const territoryMap = leads.reduce<Record<string, { count: number; hot: number; value: number; convSum: number }>>(
+          (acc, lead) => {
+            if (!acc[lead.territory]) {
+              acc[lead.territory] = { count: 0, hot: 0, value: 0, convSum: 0 };
+            }
+            acc[lead.territory].count += 1;
+            if (lead.tier === 'Hot') acc[lead.territory].hot += 1;
+            acc[lead.territory].value += lead.estimatedValue;
+            acc[lead.territory].convSum += lead.conversionProbability;
+            return acc;
+          },
+          {}
+        );
+        const territoryStats = Object.entries(territoryMap).sort((a, b) => b[1].value - a[1].value);
+
+        return (
+          <div className="space-y-6">
+
+            {/* Module 6 Row 1: Qualification & Funnel Breakdown + Lead Source Effectiveness */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Qualified vs Unqualified & Funnel */}
+              <div className="glass-card p-5 rounded-xl border border-slate-800 space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-teal-500/10 text-teal-400">
+                      <Layers className="w-4 h-4" />
+                    </div>
+                    <h3 className="text-xs font-bold text-white">
+                      Qualified vs Unqualified &amp; Funnel Progression
+                    </h3>
+                  </div>
+                  <span className="text-[10px] font-mono bg-teal-500/10 text-teal-400 px-2 py-0.5 rounded border border-teal-500/20">
+                    {qualifiedPct}% Qualified
+                  </span>
+                </div>
+
+                {/* Split Bar */}
+                <div className="space-y-2 text-xs">
+                  <div className="flex justify-between text-[11px]">
+                    <span className="text-emerald-400 font-semibold">
+                      Qualified ({qualifiedLeads.length})
+                    </span>
+                    <span className="text-slate-400 font-semibold">
+                      Unqualified / Review ({unqualifiedLeads.length})
+                    </span>
+                  </div>
+                  <div className="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden flex">
+                    <div
+                      className="bg-gradient-to-r from-teal-500 to-emerald-400 h-full"
+                      style={{ width: `${qualifiedPct}%` }}
+                    />
+                  </div>
+                </div>
+
+                {/* Funnel Stages */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                  {stageList.map(stage => {
+                    const count = leads.filter(l => l.stage === stage).length;
+                    return (
+                      <div
+                        key={stage}
+                        className="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800 text-xs"
+                      >
+                        <p className="text-[10px] text-slate-400 truncate">{stage}</p>
+                        <p className="text-base font-bold text-white mt-0.5">{count}</p>
+                      </div>
+                    );
+                  })}
+                  <div className="p-2.5 rounded-lg bg-teal-500/10 border border-teal-500/20 text-xs">
+                    <p className="text-[10px] text-teal-400 truncate">Avg Conv Time</p>
+                    <p className="text-base font-bold text-teal-300 mt-0.5">4.1d</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Lead Source Effectiveness */}
+              <div className="glass-card p-5 rounded-xl border border-slate-800 space-y-3">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-400">
+                      <BarChart3 className="w-4 h-4" />
+                    </div>
+                    <h3 className="text-xs font-bold text-white">
+                      Lead Source Effectiveness (Omnichannel ROI)
+                    </h3>
+                  </div>
+                  <span className="text-[10px] font-mono text-slate-400">
+                    {channelStats.length} Active Channels
+                  </span>
+                </div>
+
+                <div className="space-y-2.5 text-xs">
+                  {channelStats.map(([channel, stats]) => {
+                    const avgScore = Math.round(stats.scoreSum / stats.count);
+                    return (
+                      <div key={channel} className="space-y-1">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-semibold text-white flex items-center gap-1.5">
+                            <Globe className="w-3 h-3 text-teal-400" />
+                            {channel}
+                          </span>
+                          <span className="font-mono text-slate-300">
+                            {stats.count} leads • Avg {avgScore}/100 • ${(stats.value / 1000).toFixed(0)}k
+                          </span>
+                        </div>
+                        <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-teal-400"
+                            style={{ width: `${avgScore}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Module 6 Row 2: Leads Pending Assignment + Stalled Opportunities Radar */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Leads Pending Assignment */}
+              <div className="glass-card p-5 rounded-xl border border-slate-800">
+                <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-400">
+                      <UserPlus className="w-4 h-4" />
+                    </div>
+                    <h3 className="text-xs font-bold text-white">
+                      Leads Pending Assignment ({pendingAssignmentLeads.length})
+                    </h3>
+                  </div>
+                  <span className="text-[10px] font-mono bg-cyan-500/10 text-cyan-400 px-2 py-0.5 rounded border border-cyan-500/20">
+                    Avg Assign: 3.2m
+                  </span>
+                </div>
+
+                <div className="space-y-3 text-xs">
+                  {pendingAssignmentLeads.length === 0 ? (
+                    <p className="text-[11px] text-emerald-400 py-4 text-center">
+                      All active leads have been matched to territory representatives.
+                    </p>
+                  ) : (
+                    pendingAssignmentLeads.map(l => (
+                      <div key={l.id} className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-white">{l.organizationName}</span>
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-500/15 text-teal-400">
+                              Score {l.qualificationScore}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-400 mt-0.5">
+                            {l.therapeuticArea} • {l.territory} • {l.tier} Priority
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            onClick={() => onOpenAssign(l)}
+                            className="px-3 py-1.5 rounded-lg bg-teal-500 text-slate-950 font-bold text-[11px] hover:bg-teal-400 transition-all"
+                          >
+                            Assign Rep
+                          </button>
+                          <button
+                            onClick={() => onSelectLead(l)}
+                            className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-semibold text-[11px] hover:bg-slate-700 transition-all"
+                          >
+                            Dossier
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              {/* Stalled Opportunities Radar (Blueprint 5.6) */}
+              <div className="glass-card p-5 rounded-xl border border-slate-800">
+                <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-400">
+                      <AlertTriangle className="w-4 h-4" />
+                    </div>
+                    <h3 className="text-xs font-bold text-white">
+                      Stalled Opportunities Radar (&gt; 14 Days Inactivity Alert)
+                    </h3>
+                  </div>
+                  <span className="text-[10px] font-mono bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded border border-amber-500/20">
+                    Escalation Triggered
+                  </span>
+                </div>
+
+                <div className="space-y-3 text-xs">
+                  {leads.filter(l => l.stalledWarning).map(l => (
+                    <div key={l.id} className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800/80 flex flex-col justify-between">
+                      <div>
+                        <div className="flex justify-between items-start mb-1">
+                          <span className="font-bold text-white">{l.organizationName}</span>
+                          <span className="font-mono text-amber-400 font-bold">${l.estimatedValue.toLocaleString()}</span>
+                        </div>
+                        <p className="text-[11px] text-slate-400">
+                          {l.therapeuticArea} • Last Interaction: {l.lastInteractionDate} ({l.contactPerson})
+                        </p>
+                      </div>
+                      <div className="mt-3 flex items-center gap-2">
+                        <button
+                          onClick={() => onOpenCopilot(l)}
+                          className="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-[11px] hover:bg-amber-400 transition-all flex items-center gap-1"
+                        >
+                          <Sparkles className="w-3 h-3" />
+                          Send AI Reactivation Nudge
+                        </button>
+                        <button
+                          onClick={() => onOpenAssign(l)}
+                          className="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 font-semibold text-[11px] hover:bg-slate-700 transition-all"
+                        >
+                          Reassign to Territory Rep
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Module 6 Row 3: Territory-Wise Performance Matrix */}
+            <div className="glass-card p-5 rounded-xl border border-slate-800">
+              <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+                <div className="flex items-center gap-2">
+                  <div className="p-1.5 rounded-lg bg-teal-500/10 text-teal-400">
+                    <MapPin className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-xs font-bold text-white">
+                    Territory-Wise Performance &amp; Pipeline Value
+                  </h3>
+                </div>
+                <span className="text-[10px] font-mono text-slate-400">
+                  {territoryStats.length} Active Regions
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {territoryStats.map(([territory, stats]) => {
+                  const avgProb = Math.round(stats.convSum / stats.count);
+                  return (
+                    <div key={territory} className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 text-xs space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <h4 className="font-bold text-white leading-tight">{territory}</h4>
+                        <span className="px-2 py-0.5 rounded bg-teal-500/10 text-teal-400 text-[10px] font-mono shrink-0">
+                          {stats.count} leads
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 pt-1 text-[11px]">
+                        <div>
+                          <span className="text-slate-400 block text-[10px]">Pipeline</span>
+                          <span className="font-bold text-white font-mono">${(stats.value / 1000).toFixed(0)}k</span>
+                        </div>
+                        <div>
+                          <span className="text-slate-400 block text-[10px]">Hot Leads</span>
+                          <span className="font-bold text-amber-400 font-mono">{stats.hot}</span>
+                        </div>
+                        <div>
+                          <span className="text-slate-400 block text-[10px]">Avg Win Prob</span>
+                          <span className="font-bold text-emerald-400 font-mono">{avgProb}%</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Module 6 Row 4: Representative Workload & Quota Distribution */}
+            <div className="glass-card p-5 rounded-xl border border-slate-800">
+              <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+                <h3 className="text-xs font-bold text-white">
+                  Representative Workload &amp; Quota Distribution
+                </h3>
+                <span className="text-[10px] font-mono text-slate-400">
+                  {salesReps.length} Field Representatives
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                {salesReps.map(rep => (
+                  <div key={rep.id} className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 text-xs">
+                    <div className="flex items-center gap-2.5 mb-2">
+                      <img src={rep.avatar} alt={rep.name} className="w-8 h-8 rounded-lg object-cover border border-slate-700" />
+                      <div className="min-w-0">
+                        <h4 className="font-bold text-white leading-tight truncate">{rep.name}</h4>
+                        <p className="text-[10px] text-teal-400 truncate">{rep.territory.split('&')[0]}</p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5 mt-2">
+                      <div className="flex justify-between text-[11px] text-slate-400">
+                        <span>Workload:</span>
+                        <span className="font-mono text-slate-200">{rep.currentWorkload}/{rep.maxCapacity}</span>
+                      </div>
+                      <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${
+                            rep.currentWorkload / rep.maxCapacity >= 0.85 ? 'bg-amber-400' : 'bg-teal-400'
+                          }`}
+                          style={{ width: `${Math.min(100, (rep.currentWorkload / rep.maxCapacity) * 100)}%` }}
+                        ></div>
+                      </div>
+                      <div className="flex justify-between text-[11px] pt-1">
+                        <span className="text-slate-400">Quota / Win:</span>
+                        <span className="font-mono font-bold text-emerald-400">
+                          {rep.quarterlyQuotaAchieved}% / {rep.winRate}%
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             {/* Deduplication Review Queue (Blueprint 5.2: RapidFuzz + pgvector) */}
             <div className="glass-card p-5 rounded-xl border border-slate-800">
               <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
@@ -219,7 +481,7 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
                     <GitMerge className="w-4 h-4" />
                   </div>
                   <h3 className="text-xs font-bold text-white">
-                    Duplicate Detection & Review Queue (RapidFuzz & pgvector)
+                    Duplicate Detection &amp; Review Queue (RapidFuzz &amp; pgvector)
                   </h3>
                 </div>
                 <span className="text-[10px] font-mono bg-rose-500/10 text-rose-400 px-2 py-0.5 rounded border border-rose-500/20">
@@ -227,7 +489,7 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
                 </span>
               </div>
 
-              <div className="space-y-3 text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                 {leads.filter(l => l.duplicateAlert?.isDuplicate).map(l => (
                   <div key={l.id} className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800/80">
                     <div className="flex justify-between items-start mb-1">
@@ -238,13 +500,13 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
                       Fuzzy Token Match: <span className="text-slate-300">{l.duplicateAlert?.matchedFields?.join(', ')}</span>
                     </p>
                     <div className="flex items-center gap-2">
-                      <button 
+                      <button
                         onClick={() => alert(`Consolidation executed: Lead ${l.leadCode} merged into master healthcare account group with unified interaction history.`)}
                         className="px-3 py-1 rounded-lg bg-teal-500 text-slate-950 font-bold text-[11px] hover:bg-teal-400 transition-all"
                       >
-                        Merge & Consolidate Record
+                        Merge &amp; Consolidate Record
                       </button>
-                      <button 
+                      <button
                         onClick={() => onSelectLead(l)}
                         className="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 font-semibold text-[11px] hover:bg-slate-700 transition-all"
                       >
@@ -256,96 +518,9 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
               </div>
             </div>
 
-            {/* Stalled Opportunities Radar (Blueprint 5.6) */}
-            <div className="glass-card p-5 rounded-xl border border-slate-800">
-              <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
-                <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-400">
-                    <AlertTriangle className="w-4 h-4" />
-                  </div>
-                  <h3 className="text-xs font-bold text-white">
-                    Stalled Opportunities Radar (&gt; 14 Days Inactivity Alert)
-                  </h3>
-                </div>
-                <span className="text-[10px] font-mono bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded border border-amber-500/20">
-                  Escalation Triggered
-                </span>
-              </div>
-
-              <div className="space-y-3 text-xs">
-                {leads.filter(l => l.stalledWarning).map(l => (
-                  <div key={l.id} className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800/80 flex flex-col justify-between">
-                    <div>
-                      <div className="flex justify-between items-start mb-1">
-                        <span className="font-bold text-white">{l.organizationName}</span>
-                        <span className="font-mono text-amber-400 font-bold">${l.estimatedValue.toLocaleString()}</span>
-                      </div>
-                      <p className="text-[11px] text-slate-400">
-                        {l.therapeuticArea} • Last Interaction: {l.lastInteractionDate} ({l.contactPerson})
-                      </p>
-                    </div>
-                    <div className="mt-3 flex items-center gap-2">
-                      <button
-                        onClick={() => onOpenCopilot(l)}
-                        className="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-[11px] hover:bg-amber-400 transition-all flex items-center gap-1"
-                      >
-                        <Sparkles className="w-3 h-3" />
-                        Send AI Reactivation Nudge
-                      </button>
-                      <button
-                        onClick={() => onOpenAssign(l)}
-                        className="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 font-semibold text-[11px] hover:bg-slate-700 transition-all"
-                      >
-                        Reassign to Territory Rep
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
           </div>
-
-          {/* Territory Performance Matrix */}
-          <div className="glass-card p-5 rounded-xl border border-slate-800">
-            <h3 className="text-xs font-bold text-white mb-3">
-              Pan-India Territory Quota & Rep Capacity Distribution
-            </h3>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-              {salesReps.slice(0, 4).map(rep => (
-                <div key={rep.id} className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 text-xs">
-                  <div className="flex items-center gap-2.5 mb-2">
-                    <img src={rep.avatar} alt={rep.name} className="w-8 h-8 rounded-lg object-cover border border-slate-700" />
-                    <div>
-                      <h4 className="font-bold text-white leading-tight">{rep.name}</h4>
-                      <p className="text-[10px] text-teal-400">{rep.territory.split('&')[0]}</p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5 mt-2">
-                    <div className="flex justify-between text-[11px] text-slate-400">
-                      <span>Workload:</span>
-                      <span className="font-mono text-slate-200">{rep.currentWorkload}/{rep.maxCapacity}</span>
-                    </div>
-                    <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                      <div 
-                        className="bg-teal-400 h-full rounded-full" 
-                        style={{ width: `${(rep.currentWorkload / rep.maxCapacity) * 100}%` }}
-                      ></div>
-                    </div>
-                    <div className="flex justify-between text-[11px] pt-1">
-                      <span className="text-slate-400">Quota Attained:</span>
-                      <span className="font-mono font-bold text-emerald-400">{rep.quarterlyQuotaAchieved}%</span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-        </div>
-      )}
+        );
+      })()}
 
       {mgmtTab === 'directory' && (
         <LeadDirectoryTab

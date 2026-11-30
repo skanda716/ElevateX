@@ -10,6 +10,55 @@ export type LeadTier = 'Hot' | 'Warm' | 'Cold';
 
 export type UserRole = 'management' | 'rep' | 'customer';
 
+export type AppTheme = 'dark' | 'light';
+
+export type AppLanguage =
+  | 'en'
+  | 'hi'
+  | 'kn'
+  | 'ta'
+  | 'te'
+  | 'ml'
+  | 'mr'
+  | 'gu'
+  | 'bn'
+  | 'pa'
+  | 'or'
+  | 'as'
+  | 'ur'
+  | 'kok'
+  | 'ks'
+  | 'mai'
+  | 'mni'
+  | 'ne'
+  | 'brx'
+  | 'doi'
+  | 'sat'
+  | 'sd'
+  | 'sa';
+
+export interface UserProfile {
+  role: UserRole;
+  name: string;
+  title: string;
+  email: string;
+  phone: string;
+  organizationOrTerritory: string;
+  specialtiesOrDepartment: string;
+  accountCode?: string;
+}
+
+export type ManagementTab =
+  | 'overview'
+  | 'directory'
+  | 'qualification'
+  | 'assignment'
+  | 'pipeline'
+  | 'copilot'
+  | 'compliance';
+
+export type CustomerTab = 'requests' | 'clinical_docs' | 'consent';
+
 export interface ScoreBreakdownItem {
   parameter: string;
   points: number;

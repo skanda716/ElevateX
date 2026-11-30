@@ -1,32 +1,25 @@
 import React, { useState } from 'react';
-import { 
-  Building2, 
-  FileText, 
-  Download, 
-  Calendar, 
-  CheckCircle2, 
-  Clock, 
-  ShieldCheck, 
-  Plus, 
-  Send, 
-  Sparkles, 
-  UserCheck, 
-  Phone, 
-  Mail,
-  FileCheck,
-  ChevronRight,
-  ExternalLink
+import {
+  Building2,
+  Download,
+  CheckCircle2,
+  ShieldCheck,
+  Plus
 } from 'lucide-react';
-import { CustomerInquiry, Lead, TherapeuticArea } from '../../types';
+import { CustomerInquiry, CustomerTab, TherapeuticArea, UserProfile } from '../../types';
 import { INITIAL_CUSTOMER_INQUIRIES } from '../../data/mockData';
 
 interface CustomerPortalDashboardProps {
+  activeTab?: CustomerTab;
+  customerProfile?: UserProfile;
   onOpenNewInquiry?: () => void;
 }
 
-export const CustomerPortalDashboard: React.FC<CustomerPortalDashboardProps> = () => {
+export const CustomerPortalDashboard: React.FC<CustomerPortalDashboardProps> = ({
+  activeTab = 'requests',
+  customerProfile
+}) => {
   const [inquiries, setInquiries] = useState<CustomerInquiry[]>(INITIAL_CUSTOMER_INQUIRIES);
-  const [activeTab, setActiveTab] = useState<'requests' | 'clinical_docs' | 'consent'>('requests');
   const [showRequestModal, setShowRequestModal] = useState(false);
 
   // Form State for new inquiry
@@ -45,8 +38,8 @@ export const CustomerPortalDashboard: React.FC<CustomerPortalDashboardProps> = (
     const newInq: CustomerInquiry = {
       id: `inq-${Date.now()}`,
       leadId: 'lead-101',
-      organizationName: 'Manipal Comprehensive Cancer Center',
-      requesterName: 'Dr. K. S. Ramesh',
+      organizationName: customerProfile?.organizationOrTerritory || 'Manipal Comprehensive Cancer Center',
+      requesterName: customerProfile?.name || 'Dr. K. S. Ramesh',
       requestType,
       therapeuticArea,
       productTarget: productTarget || 'Clinical Assay Solution',
@@ -74,13 +67,15 @@ export const CustomerPortalDashboard: React.FC<CustomerPortalDashboardProps> = (
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-white">Manipal Comprehensive Cancer Center</h1>
+              <h1 className="text-xl font-bold text-white">
+                {customerProfile?.organizationOrTerritory || 'Manipal Comprehensive Cancer Center'}
+              </h1>
               <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20">
-                Institutional Account #MCC-8821
+                {customerProfile?.accountCode || 'Institutional Account #MCC-8821'}
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Dr. K. S. Ramesh • Director of Oncology & Chief Tumor Board (NABH & JCI Accredited)
+              {customerProfile?.name || 'Dr. K. S. Ramesh'} • {customerProfile?.title || 'Director of Oncology & Chief Tumor Board'} ({customerProfile?.specialtiesOrDepartment || 'NABH & JCI Accredited'})
             </p>
             <div className="flex items-center gap-2 mt-1 text-[11px] text-slate-300">
               <span className="text-emerald-400 flex items-center gap-1 font-medium">
@@ -90,66 +85,29 @@ export const CustomerPortalDashboard: React.FC<CustomerPortalDashboardProps> = (
           </div>
         </div>
 
-        {/* Dedicated Medical Affairs Specialist Contact Card */}
-        <div className="bg-slate-900/90 p-3 rounded-xl border border-slate-800 flex items-center gap-3">
-          <img
-            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=256&q=80"
-            alt="Representative"
-            className="w-10 h-10 rounded-xl object-cover border border-slate-700"
-          />
-          <div className="text-left text-xs">
-            <span className="text-[10px] text-teal-400 font-semibold uppercase">Dedicated Medical Specialist</span>
-            <h4 className="font-bold text-white">Dr. Vikram Malhotra</h4>
-            <p className="text-[11px] text-slate-400">+91 98450 12890</p>
+        {/* Dedicated Medical Affairs Specialist Contact Card & New Inquiry Action */}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="bg-slate-900/90 p-3 rounded-xl border border-slate-800 flex items-center gap-3">
+            <img
+              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=256&q=80"
+              alt="Representative"
+              className="w-10 h-10 rounded-xl object-cover border border-slate-700"
+            />
+            <div className="text-left text-xs">
+              <span className="text-[10px] text-teal-400 font-semibold uppercase">Dedicated Medical Specialist</span>
+              <h4 className="font-bold text-white">Dr. Vikram Malhotra</h4>
+              <p className="text-[11px] text-slate-400">+91 98450 12890</p>
+            </div>
           </div>
+
+          <button
+            onClick={() => setShowRequestModal(true)}
+            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-500 text-slate-950 text-xs font-bold hover:bg-teal-400 transition-all shadow-md shadow-teal-500/20"
+          >
+            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+            Submit Clinical Inquiry / Demo
+          </button>
         </div>
-      </div>
-
-      {/* Navigation Sub-Tabs */}
-      <div className="border-b border-slate-800 flex items-center gap-2 overflow-x-auto pb-1 text-xs font-semibold">
-        <button
-          onClick={() => setActiveTab('requests')}
-          className={`flex items-center gap-1.5 py-2.5 px-3.5 border-b-2 rounded-t-lg transition-all whitespace-nowrap ${
-            activeTab === 'requests'
-              ? 'border-teal-400 text-teal-400 bg-teal-500/10'
-              : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Clock className="w-3.5 h-3.5" />
-          <span>Clinical Inquiries & Quotation Requests ({inquiries.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('clinical_docs')}
-          className={`flex items-center gap-1.5 py-2.5 px-3.5 border-b-2 rounded-t-lg transition-all whitespace-nowrap ${
-            activeTab === 'clinical_docs'
-              ? 'border-teal-400 text-teal-400 bg-teal-500/10'
-              : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <FileText className="w-3.5 h-3.5" />
-          <span>Scientific Dossiers & Regulatory Clearances</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('consent')}
-          className={`flex items-center gap-1.5 py-2.5 px-3.5 border-b-2 rounded-t-lg transition-all whitespace-nowrap ${
-            activeTab === 'consent'
-              ? 'border-teal-400 text-teal-400 bg-teal-500/10'
-              : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <ShieldCheck className="w-3.5 h-3.5" />
-          <span>Consent Preferences & Data Governance</span>
-        </button>
-
-        <button
-          onClick={() => setShowRequestModal(true)}
-          className="ml-auto flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-teal-500 text-slate-950 text-xs font-bold hover:bg-teal-400 transition-all shadow-md shadow-teal-500/20"
-        >
-          <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-          Submit Clinical Inquiry / Demo
-        </button>
       </div>
 
       {/* Tab Panels */}

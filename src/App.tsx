@@ -1,29 +1,63 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  Building2,
-  BrainCircuit,
-  UserCheck,
-  Sparkles,
-  TrendingUp,
-  ShieldCheck,
   Bell,
   X,
-  FileCheck2,
-  AlertTriangle,
-  CheckCircle2,
-  Users,
-  Briefcase
+  CheckCircle2
 } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { ManagementDashboard } from './components/dashboards/ManagementDashboard';
 import { MedicalRepDashboard } from './components/dashboards/MedicalRepDashboard';
 import { CustomerPortalDashboard } from './components/dashboards/CustomerPortalDashboard';
+import { SettingsView } from './components/SettingsView';
 import { LeadCaptureModal } from './components/LeadCaptureModal';
 import { LeadDetailDrawer } from './components/LeadDetailDrawer';
 import { SmartAssignmentModal } from './components/SmartAssignmentModal';
 import { GenAICopilotDrawer } from './components/GenAICopilotDrawer';
 import { INITIAL_LEADS, INITIAL_SALES_REPS, INITIAL_ACTIVITIES } from './data/mockData';
-import { Lead, SalesRep, LeadStage, ActivityEvent, UserRole } from './types';
+import { LANGUAGE_OPTIONS } from './i18n/translations';
+import {
+  Lead,
+  SalesRep,
+  LeadStage,
+  ActivityEvent,
+  UserRole,
+  ManagementTab,
+  CustomerTab,
+  AppTheme,
+  AppLanguage,
+  UserProfile
+} from './types';
+
+const DEFAULT_PROFILES: Record<UserRole, UserProfile> = {
+  management: {
+    role: 'management',
+    name: 'Dr. Rajesh Rao',
+    title: 'VP Commercial Ops',
+    email: 'rajesh.rao@pharmalead.ai',
+    phone: '+91 98450 90120',
+    organizationOrTerritory: 'Pan-India Commercial Operations',
+    specialtiesOrDepartment: 'Executive Governance • DPDPA & HIPAA'
+  },
+  rep: {
+    role: 'rep',
+    name: INITIAL_SALES_REPS[0].name,
+    title: INITIAL_SALES_REPS[0].role,
+    email: INITIAL_SALES_REPS[0].email,
+    phone: INITIAL_SALES_REPS[0].phone,
+    organizationOrTerritory: INITIAL_SALES_REPS[0].territory,
+    specialtiesOrDepartment: INITIAL_SALES_REPS[0].specialties.join(', ')
+  },
+  customer: {
+    role: 'customer',
+    name: 'Dr. K. S. Ramesh',
+    title: 'Director of Oncology & Chief Tumor Board',
+    email: 'ks.ramesh@manipalcancer.org',
+    phone: '+91 80 2502 4444',
+    organizationOrTerritory: 'Manipal Comprehensive Cancer Center',
+    specialtiesOrDepartment: 'NABH & JCI Accredited',
+    accountCode: 'Institutional Account #MCC-8821'
+  }
+};
 
 export const App: React.FC = () => {
   const [leads, setLeads] = useState<Lead[]>(INITIAL_LEADS);
@@ -32,6 +66,29 @@ export const App: React.FC = () => {
 
   // Active User Persona Role: Management | Medical Rep | Customer
   const [currentRole, setCurrentRole] = useState<UserRole>('management');
+  const [mgmtTab, setMgmtTab] = useState<ManagementTab>('overview');
+  const [customerTab, setCustomerTab] = useState<CustomerTab>('requests');
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+  // Theme, Language & Editable Persona Profiles
+  const [theme, setTheme] = useState<AppTheme>(() => {
+    const saved = typeof window !== 'undefined' ? window.localStorage.getItem('pharmalead_theme') : null;
+    return saved === 'light' ? 'light' : 'dark';
+  });
+  const [language, setLanguage] = useState<AppLanguage>(() => {
+    const saved = typeof window !== 'undefined' ? window.localStorage.getItem('pharmalead_lang') : null;
+    return LANGUAGE_OPTIONS.some(opt => opt.id === saved) ? (saved as AppLanguage) : 'en';
+  });
+  const [profiles, setProfiles] = useState<Record<UserRole, UserProfile>>(DEFAULT_PROFILES);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('theme-light', theme === 'light');
+    window.localStorage.setItem('pharmalead_theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    window.localStorage.setItem('pharmalead_lang', language);
+  }, [language]);
 
   // Modals & Drawers
   const [isCaptureModalOpen, setIsCaptureModalOpen] = useState(false);
@@ -137,16 +194,41 @@ export const App: React.FC = () => {
     setIsCopilotOpen(true);
   };
 
-  return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-['Plus_Jakarta_Sans',sans-serif]">
+  const activeRepProfile = profiles.rep;
+  const effectiveCurrentRep: SalesRep = {
+    ...salesReps[0],
+    name: activeRepProfile.name,
+    role: activeRepProfile.title,
+    email: activeRepProfile.email,
+    phone: activeRepProfile.phone,
+    territory: activeRepProfile.organizationOrTerritory
+  };
 
-      {/* Top Navbar with Persona Role Switcher */}
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col lg:flex-row font-['Plus_Jakarta_Sans',sans-serif]">
+
+      {/* Left Sidebar Navigation with Persona, View & Settings Switcher */}
       <Navbar
         currentRole={currentRole}
         onChangeRole={(role) => {
           setCurrentRole(role);
+          setIsSettingsOpen(false);
           showToast(`Switched view to ${role === 'management' ? 'Management Dashboard' : role === 'rep' ? 'Medical Representative Dashboard' : 'Customer & Hospital Portal'}`);
         }}
+        mgmtTab={mgmtTab}
+        onChangeMgmtTab={(tab) => {
+          setMgmtTab(tab);
+          setIsSettingsOpen(false);
+        }}
+        customerTab={customerTab}
+        onChangeCustomerTab={(tab) => {
+          setCustomerTab(tab);
+          setIsSettingsOpen(false);
+        }}
+        isSettingsOpen={isSettingsOpen}
+        onOpenSettings={() => setIsSettingsOpen(true)}
+        language={language}
+        activeProfile={profiles[currentRole]}
         onOpenCapture={() => setIsCaptureModalOpen(true)}
         onOpenCopilot={() => setIsCopilotOpen(true)}
         searchTerm={searchTerm}
@@ -155,68 +237,118 @@ export const App: React.FC = () => {
         onToggleAlerts={() => setShowAlertsPopover(!showAlertsPopover)}
       />
 
-      {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+      {/* Right Content Area */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Main Container */}
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
 
-        {/* Real-time Alerts Popover Dropdown */}
-        {showAlertsPopover && (
-          <div className="mb-4 p-4 rounded-xl glass-panel border border-slate-700 shadow-2xl relative animate-in fade-in duration-150">
-            <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-800 text-xs font-bold text-white">
-              <span className="flex items-center gap-1.5">
-                <Bell className="w-3.5 h-3.5 text-teal-400" />
-                Live Life Sciences Activity & Notifications
-              </span>
-              <button
-                onClick={() => setShowAlertsPopover(false)}
-                className="text-slate-400 hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="space-y-2 max-h-52 overflow-y-auto text-xs">
-              {activities.slice(0, 5).map(a => (
-                <div key={a.id} className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 flex justify-between items-start">
-                  <div>
-                    <h5 className="font-bold text-slate-200">{a.title}</h5>
-                    <p className="text-[11px] text-slate-400">{a.description}</p>
+          {/* Real-time Alerts Popover Dropdown */}
+          {showAlertsPopover && (
+            <div className="mb-4 p-4 rounded-xl glass-panel border border-slate-700 shadow-2xl relative animate-in fade-in duration-150">
+              <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-800 text-xs font-bold text-white">
+                <span className="flex items-center gap-1.5">
+                  <Bell className="w-3.5 h-3.5 text-teal-400" />
+                  Live Life Sciences Activity & Notifications
+                </span>
+                <button
+                  onClick={() => setShowAlertsPopover(false)}
+                  className="text-slate-400 hover:text-white"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="space-y-2 max-h-52 overflow-y-auto text-xs">
+                {activities.slice(0, 5).map(a => (
+                  <div key={a.id} className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 flex justify-between items-start">
+                    <div>
+                      <h5 className="font-bold text-slate-200">{a.title}</h5>
+                      <p className="text-[11px] text-slate-400">{a.description}</p>
+                    </div>
+                    <span className="text-[10px] font-mono text-slate-500 shrink-0 ml-2">{a.timestamp}</span>
                   </div>
-                  <span className="text-[10px] font-mono text-slate-500 shrink-0 ml-2">{a.timestamp}</span>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
+          )}
+
+          {/* Separate Settings View or Active Persona Dashboard */}
+          {isSettingsOpen ? (
+            <SettingsView
+              theme={theme}
+              onChangeTheme={(nextTheme) => {
+                setTheme(nextTheme);
+                showToast(`Theme switched to ${nextTheme === 'dark' ? 'Dark' : 'Light'} mode`);
+              }}
+              language={language}
+              onChangeLanguage={(nextLang) => {
+                setLanguage(nextLang);
+                showToast(`Interface language updated (${nextLang.toUpperCase()})`);
+              }}
+              currentRole={currentRole}
+              profiles={profiles}
+              onUpdateProfile={(role, updated) => {
+                setProfiles(prev => ({ ...prev, [role]: updated }));
+                showToast(`Updated ${role === 'rep' ? 'Medical Rep' : role === 'customer' ? 'Customer' : 'Management'} profile info`);
+              }}
+              onResetProfile={(role) => {
+                setProfiles(prev => ({ ...prev, [role]: DEFAULT_PROFILES[role] }));
+                showToast(`Reset ${role === 'rep' ? 'Medical Rep' : role === 'customer' ? 'Customer' : 'Management'} profile to default`);
+              }}
+              currentRep={effectiveCurrentRep}
+              onBack={() => setIsSettingsOpen(false)}
+            />
+          ) : (
+            <>
+              {currentRole === 'management' && (
+                <ManagementDashboard
+                  leads={leads}
+                  salesReps={salesReps}
+                  activities={activities}
+                  activeTab={mgmtTab}
+                  onSelectLead={handleSelectLead}
+                  onOpenAssign={handleOpenAssignModal}
+                  onOpenCopilot={handleOpenCopilotForLead}
+                  onOpenCapture={() => setIsCaptureModalOpen(true)}
+                  onAssignLead={handleAssignLead}
+                  onUpdateStage={handleUpdateStage}
+                />
+              )}
+
+              {currentRole === 'rep' && (
+                <MedicalRepDashboard
+                  currentRep={effectiveCurrentRep}
+                  leads={leads}
+                  onSelectLead={handleSelectLead}
+                  onOpenCopilot={handleOpenCopilotForLead}
+                  onOpenCapture={() => setIsCaptureModalOpen(true)}
+                />
+              )}
+
+              {currentRole === 'customer' && (
+                <CustomerPortalDashboard
+                  activeTab={customerTab}
+                  customerProfile={profiles.customer}
+                />
+              )}
+            </>
+          )}
+
+        </main>
+
+        {/* Footer */}
+        <footer className="border-t border-slate-900 bg-slate-950 py-4 text-center text-xs text-slate-500">
+          <div className="flex items-center justify-center gap-3 mb-1 text-[11px] text-slate-400 font-medium">
+            <span>Active Persona: <strong className="text-teal-400 uppercase">{currentRole}</strong></span>
+            <span>•</span>
+            <span>DPDPA & HIPAA Compliant</span>
+            <span>•</span>
+            <span>J N N College of Engineering (IEEE Mangalore Subsection)</span>
           </div>
-        )}
-
-        {/* Dynamic Persona Dashboard Rendering */}
-        {currentRole === 'management' && (
-          <ManagementDashboard
-            leads={leads}
-            salesReps={salesReps}
-            activities={activities}
-            onSelectLead={handleSelectLead}
-            onOpenAssign={handleOpenAssignModal}
-            onOpenCopilot={handleOpenCopilotForLead}
-            onOpenCapture={() => setIsCaptureModalOpen(true)}
-            onAssignLead={handleAssignLead}
-            onUpdateStage={handleUpdateStage}
-          />
-        )}
-
-        {currentRole === 'rep' && (
-          <MedicalRepDashboard
-            currentRep={salesReps[0]} // Dr. Vikram Malhotra (Bengaluru Oncology)
-            leads={leads}
-            onSelectLead={handleSelectLead}
-            onOpenCopilot={handleOpenCopilotForLead}
-            onOpenCapture={() => setIsCaptureModalOpen(true)}
-          />
-        )}
-
-        {currentRole === 'customer' && (
-          <CustomerPortalDashboard />
-        )}
-
-      </main>
+          <p className="text-[10px] text-slate-600">
+            PharmaLead AI — AI-Powered Lead Qualification, Intelligent Assignment and Opportunity Acceleration
+          </p>
+        </footer>
+      </div>
 
       {/* Global Modals and Drawers */}
       <LeadCaptureModal
@@ -260,20 +392,6 @@ export const App: React.FC = () => {
           <span>{toastMessage}</span>
         </div>
       )}
-
-      {/* Footer */}
-      <footer className="border-t border-slate-900 bg-slate-950 py-4 text-center text-xs text-slate-500">
-        <div className="flex items-center justify-center gap-3 mb-1 text-[11px] text-slate-400 font-medium">
-          <span>Active Persona: <strong className="text-teal-400 uppercase">{currentRole}</strong></span>
-          <span>•</span>
-          <span>DPDPA & HIPAA Compliant</span>
-          <span>•</span>
-          <span>J N N College of Engineering (IEEE Mangalore Subsection)</span>
-        </div>
-        <p className="text-[10px] text-slate-600">
-          PharmaLead AI — AI-Powered Lead Qualification, Intelligent Assignment and Opportunity Acceleration
-        </p>
-      </footer>
 
     </div>
   );

@@ -1,21 +1,39 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
-  ShieldCheck,
   Bell,
   Sparkles,
   Plus,
-  Search,
   Dna,
   Users,
   Briefcase,
   Building2,
-  ChevronDown
+  Layers,
+  BrainCircuit,
+  UserCheck,
+  TrendingUp,
+  ShieldCheck,
+  Clock,
+  FileText,
+  ChevronLeft,
+  ChevronRight,
+  Menu,
+  X,
+  Settings
 } from 'lucide-react';
-import { UserRole } from '../types';
+import { AppLanguage, CustomerTab, ManagementTab, UserProfile, UserRole } from '../types';
+import { TRANSLATIONS } from '../i18n/translations';
 
 interface NavbarProps {
   currentRole: UserRole;
   onChangeRole: (role: UserRole) => void;
+  mgmtTab: ManagementTab;
+  onChangeMgmtTab: (tab: ManagementTab) => void;
+  customerTab: CustomerTab;
+  onChangeCustomerTab: (tab: CustomerTab) => void;
+  isSettingsOpen: boolean;
+  onOpenSettings: () => void;
+  language: AppLanguage;
+  activeProfile: UserProfile;
   onOpenCapture: () => void;
   onOpenCopilot: () => void;
   searchTerm: string;
@@ -24,103 +42,361 @@ interface NavbarProps {
   onToggleAlerts: () => void;
 }
 
+const ROLE_OPTIONS: { id: UserRole; label: string; shortLabel: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'management', label: 'Management', shortLabel: 'Mgmt', icon: Users },
+  { id: 'rep', label: 'Medical Rep', shortLabel: 'Rep', icon: Briefcase },
+  { id: 'customer', label: 'Customer (HCP/Hospital)', shortLabel: 'HCP', icon: Building2 }
+];
+
+const MANAGEMENT_TABS: { id: ManagementTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'overview', label: 'Module 6: Management Dashboard', icon: Layers },
+  { id: 'directory', label: 'Module 1: Lead Capture & Ingestion', icon: Building2 },
+  { id: 'qualification', label: 'Module 2: AI Qualification & XAI', icon: BrainCircuit },
+  { id: 'assignment', label: 'Module 3: Intelligent Assignment', icon: UserCheck },
+  { id: 'copilot', label: 'Module 4: GenAI Acceleration & NBA', icon: Sparkles },
+  { id: 'pipeline', label: 'Module 5: Opportunity Prediction', icon: TrendingUp },
+  { id: 'compliance', label: 'Compliance & Audit Logs', icon: ShieldCheck }
+];
+
+const CUSTOMER_TABS: { id: CustomerTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'requests', label: 'Clinical Inquiries', icon: Clock },
+  { id: 'clinical_docs', label: 'Scientific Dossiers', icon: FileText },
+  { id: 'consent', label: 'Consent Preferences', icon: ShieldCheck }
+];
+
 export const Navbar: React.FC<NavbarProps> = ({
   currentRole,
   onChangeRole,
+  mgmtTab,
+  onChangeMgmtTab,
+  customerTab,
+  onChangeCustomerTab,
+  isSettingsOpen,
+  onOpenSettings,
+  language,
+  activeProfile,
   onOpenCapture,
   onOpenCopilot,
-  searchTerm,
-  setSearchTerm,
   unreadAlertsCount,
   onToggleAlerts
 }) => {
-  return (
-    <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/85 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const t = TRANSLATIONS[language];
 
-        {/* Brand */}
-        <div className="flex items-center gap-3">
-          <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-emerald-400 text-slate-950 shadow-lg shadow-teal-500/20">
+  const profileName = activeProfile.name;
+  const profileTitle = activeProfile.title;
+
+  const profileBadge =
+    currentRole === 'management' ? 'VP' : currentRole === 'rep' ? 'MR' : 'HCP';
+
+  const profileBadgeClasses =
+    currentRole === 'management'
+      ? 'bg-teal-950/80 border-teal-500/40 text-teal-400'
+      : currentRole === 'rep'
+        ? 'bg-cyan-950/80 border-cyan-500/40 text-cyan-400'
+        : 'bg-emerald-950/80 border-emerald-500/40 text-emerald-400';
+
+  const handleSelectRole = (role: UserRole) => {
+    onChangeRole(role);
+    setMobileOpen(false);
+  };
+
+  const handleSelectMgmtTab = (tab: ManagementTab) => {
+    onChangeMgmtTab(tab);
+    setMobileOpen(false);
+  };
+
+  const handleSelectCustomerTab = (tab: CustomerTab) => {
+    onChangeCustomerTab(tab);
+    setMobileOpen(false);
+  };
+
+  const sidebarContent = (compact: boolean) => (
+    <div className="flex flex-col h-full">
+      {/* Brand Header & Collapse Toggle */}
+      <div className={`flex items-center ${compact ? 'justify-center' : 'justify-between'} px-4 py-4 border-b border-slate-800/90`}>
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="relative flex items-center justify-center w-10 h-10 shrink-0 rounded-xl bg-gradient-to-tr from-teal-500 to-emerald-400 text-slate-950 shadow-lg shadow-teal-500/20">
             <Dna className="w-6 h-6 animate-pulse" />
             <div className="absolute -top-1 -right-1 w-3 h-3 bg-cyan-400 rounded-full border-2 border-slate-950"></div>
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xl font-bold tracking-tight text-white font-['Plus_Jakarta_Sans']">
-                Pharma<span className="text-teal-400">Lead</span>
-              </span>
-              <span className="px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase bg-teal-500/10 text-teal-400 border border-teal-500/20 rounded-full">
-                AI Platform
-              </span>
+          {!compact && (
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-lg font-bold tracking-tight text-white truncate">
+                  Pharma<span className="text-teal-400">Lead</span>
+                </span>
+                <span className="px-1.5 py-0.5 text-[9px] font-semibold tracking-wide uppercase bg-teal-500/10 text-teal-400 border border-teal-500/20 rounded-full shrink-0">
+                  AI
+                </span>
+              </div>
+              <p className="text-[10px] text-slate-400 truncate">Life Sciences Intelligence</p>
             </div>
-            <p className="text-[10px] text-slate-400 hidden sm:block">Life Sciences & Pharmaceutical Intelligence</p>
+          )}
+        </div>
+
+        {/* Desktop Collapse Button */}
+        <button
+          onClick={() => setIsCollapsed(!isCollapsed)}
+          className="hidden lg:flex items-center justify-center w-7 h-7 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 transition-all shrink-0"
+          title={compact ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={compact ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          {compact ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+        </button>
+
+        {/* Mobile Drawer Close Button */}
+        <button
+          onClick={() => setMobileOpen(false)}
+          className="lg:hidden flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white"
+          aria-label="Close navigation menu"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Scrollable Navigation Body */}
+      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+        {/* Persona / Role Switcher */}
+        <div>
+          {!compact && (
+            <p className="px-2.5 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              {t.personaAccess}
+            </p>
+          )}
+          <div className="space-y-1">
+            {ROLE_OPTIONS.map((role) => {
+              const Icon = role.icon;
+              const isActive = !isSettingsOpen && currentRole === role.id;
+              const roleLabel = t.roles[role.id];
+              return (
+                <button
+                  key={role.id}
+                  onClick={() => handleSelectRole(role.id)}
+                  title={roleLabel}
+                  className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                    isActive
+                      ? 'bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-500/20'
+                      : 'text-slate-400 hover:text-white hover:bg-slate-900/90'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  {!compact && <span className="truncate">{roleLabel}</span>}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Global Persona / Role Switcher Tabs */}
-        <div className="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800 shadow-inner">
-          <button
-            onClick={() => onChangeRole('management')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${currentRole === 'management'
-                ? 'bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-500/20'
-                : 'text-slate-400 hover:text-white'
-              }`}
-          >
-            <Users className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Management</span>
-          </button>
+        {/* Contextual Dashboard Navigation */}
+        {currentRole === 'management' && (
+          <div>
+            {!compact && (
+              <p className="px-2.5 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                {t.commandCenter}
+              </p>
+            )}
+            <div className="space-y-1">
+              {MANAGEMENT_TABS.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = !isSettingsOpen && mgmtTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => handleSelectMgmtTab(tab.id)}
+                    title={tab.label}
+                    className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2 rounded-xl text-xs font-semibold transition-all ${
+                      isActive
+                        ? 'bg-teal-500/15 text-teal-400 border border-teal-500/30'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    {!compact && <span className="truncate">{tab.label}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
-          <button
-            onClick={() => onChangeRole('rep')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${currentRole === 'rep'
-                ? 'bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-500/20'
-                : 'text-slate-400 hover:text-white'
-              }`}
-          >
-            <Briefcase className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Medical Rep</span>
-          </button>
+        {currentRole === 'customer' && (
+          <div>
+            {!compact && (
+              <p className="px-2.5 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                {t.hospitalPortal}
+              </p>
+            )}
+            <div className="space-y-1">
+              {CUSTOMER_TABS.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = !isSettingsOpen && customerTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => handleSelectCustomerTab(tab.id)}
+                    title={tab.label}
+                    className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2 rounded-xl text-xs font-semibold transition-all ${
+                      isActive
+                        ? 'bg-teal-500/15 text-teal-400 border border-teal-500/30'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    {!compact && <span className="truncate">{tab.label}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
-          <button
-            onClick={() => onChangeRole('customer')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${currentRole === 'customer'
-                ? 'bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-500/20'
-                : 'text-slate-400 hover:text-white'
-              }`}
-          >
-            <Building2 className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Customer (HCP/Hospital)</span>
-          </button>
+        {/* Quick Actions */}
+        <div>
+          {!compact && (
+            <p className="px-2.5 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              {t.quickAccess}
+            </p>
+          )}
+          <div className="space-y-2">
+            {currentRole !== 'customer' && (
+              <button
+                onClick={() => {
+                  onOpenCapture();
+                  setMobileOpen(false);
+                }}
+                title={t.ingestLead}
+                className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2.5 text-xs font-bold rounded-xl bg-teal-500 text-slate-950 hover:bg-teal-400 active:scale-95 transition-all shadow-md shadow-teal-500/20`}
+              >
+                <Plus className="w-4 h-4 stroke-[3] shrink-0" />
+                {!compact && <span>{t.ingestLead}</span>}
+              </button>
+            )}
+
+            <button
+              onClick={() => {
+                onOpenCopilot();
+                setMobileOpen(false);
+              }}
+              title={t.aiCopilot}
+              className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2.5 text-xs font-semibold rounded-xl bg-teal-500/15 text-teal-300 border border-teal-500/30 hover:border-teal-400 hover:bg-teal-500/25 transition-all glow-teal`}
+            >
+              <Sparkles className="w-4 h-4 text-teal-400 shrink-0" />
+              {!compact && <span>{t.aiCopilot}</span>}
+            </button>
+
+            <button
+              onClick={() => {
+                onToggleAlerts();
+                setMobileOpen(false);
+              }}
+              title={t.notifications}
+              className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'justify-between px-3'} py-2.5 text-xs font-semibold rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition-all`}
+            >
+              <span className="flex items-center gap-2.5">
+                <Bell className="w-4 h-4 text-slate-400 shrink-0" />
+                {!compact && <span>{t.notifications}</span>}
+              </span>
+              {unreadAlertsCount > 0 && (
+                <span className={`${compact ? 'hidden' : 'inline-flex'} items-center justify-center min-w-[20px] h-5 px-1.5 text-[10px] font-bold bg-teal-500 text-slate-950 rounded-full`}>
+                  {unreadAlertsCount}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
 
-        {/* Right Actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        {/* Separate Settings Section */}
+        <div>
+          {!compact && (
+            <p className="px-2.5 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              {t.settings}
+            </p>
+          )}
+          <button
+            onClick={() => {
+              onOpenSettings();
+              setMobileOpen(false);
+            }}
+            title={t.settings}
+            className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2.5 text-xs font-semibold rounded-xl transition-all ${
+              isSettingsOpen
+                ? 'bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-500/20'
+                : 'bg-slate-900/70 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700'
+            }`}
+          >
+            <Settings className="w-4 h-4 shrink-0" />
+            {!compact && <span>{t.settings}</span>}
+          </button>
+        </div>
+      </div>
 
-          {/* AI Copilot Quick Button */}
+      {/* Bottom Profile Footer */}
+      <button
+        type="button"
+        onClick={() => {
+          onOpenSettings();
+          setMobileOpen(false);
+        }}
+        title={`${profileName} — ${t.settings}`}
+        className="w-full p-3 border-t border-slate-800/90 bg-slate-950/60 hover:bg-slate-900/70 transition-colors text-left"
+      >
+        <div className={`flex items-center ${compact ? 'justify-center' : 'gap-2.5 px-1'}`}>
+          <div className={`w-9 h-9 rounded-full border flex items-center justify-center text-xs font-bold shrink-0 ${profileBadgeClasses}`}>
+            {profileBadge}
+          </div>
+          {!compact && (
+            <div className="min-w-0 text-left">
+              <p className="text-xs font-semibold text-slate-200 truncate">{profileName}</p>
+              <p className="text-[10px] text-slate-400 truncate">{profileTitle}</p>
+            </div>
+          )}
+        </div>
+      </button>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Mobile Compact Header (< lg) */}
+      <div className="lg:hidden sticky top-0 z-40 flex items-center justify-between px-4 h-14 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={() => setMobileOpen(true)}
+            className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white"
+            aria-label="Open navigation sidebar"
+          >
+            <Menu className="w-4 h-4" />
+          </button>
+          <span className="text-base font-bold tracking-tight text-white">
+            Pharma<span className="text-teal-400">Lead</span>
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onOpenSettings}
+            className={`p-2 rounded-lg border transition-all ${
+              isSettingsOpen
+                ? 'bg-teal-500 text-slate-950 border-teal-500'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+            title={t.settings}
+          >
+            <Settings className="w-4 h-4" />
+          </button>
           <button
             onClick={onOpenCopilot}
-            className="hidden md:flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-500/15 text-teal-300 border border-teal-500/30 hover:border-teal-400 hover:bg-teal-500/25 transition-all glow-teal"
+            className="p-2 rounded-lg bg-teal-500/15 text-teal-300 border border-teal-500/30"
+            title={t.aiCopilot}
           >
-            <Sparkles className="w-3.5 h-3.5 text-teal-400" />
-            <span>AI Copilot</span>
+            <Sparkles className="w-4 h-4" />
           </button>
-
-          {/* Quick Capture Lead Button (For Management and Reps) */}
-          {currentRole !== 'customer' && (
-            <button
-              onClick={onOpenCapture}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-teal-500 text-slate-950 hover:bg-teal-400 active:scale-95 transition-all shadow-md shadow-teal-500/20"
-            >
-              <Plus className="w-3.5 h-3.5 stroke-[3]" />
-              <span className="hidden lg:inline">Ingest Lead</span>
-            </button>
-          )}
-
-          {/* Notifications */}
           <button
             onClick={onToggleAlerts}
-            className="relative p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 transition-all"
-            title="Activity Notifications"
+            className="relative p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white"
+            title={t.notifications}
           >
             <Bell className="w-4 h-4" />
             {unreadAlertsCount > 0 && (
@@ -129,29 +405,30 @@ export const Navbar: React.FC<NavbarProps> = ({
               </span>
             )}
           </button>
-
-          {/* User Persona Profile Pill */}
-          <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
-            <div className={`w-8 h-8 rounded-full border flex items-center justify-center text-xs font-bold ${currentRole === 'management'
-                ? 'bg-teal-950/80 border-teal-500/40 text-teal-400'
-                : currentRole === 'rep'
-                  ? 'bg-cyan-950/80 border-cyan-500/40 text-cyan-400'
-                  : 'bg-emerald-950/80 border-emerald-500/40 text-emerald-400'
-              }`}>
-              {currentRole === 'management' ? 'VP' : currentRole === 'rep' ? 'MR' : 'HCP'}
-            </div>
-            <div className="hidden xl:block text-left">
-              <p className="text-xs font-medium text-slate-200 leading-none">
-                {currentRole === 'management' ? 'Dr. Rajesh Rao' : currentRole === 'rep' ? 'Dr. Vikram Malhotra' : 'Dr. K. S. Ramesh'}
-              </p>
-              <p className="text-[10px] text-slate-400 leading-none mt-1">
-                {currentRole === 'management' ? 'VP Commercial Ops' : currentRole === 'rep' ? 'Bengaluru Rep' : 'Director of Oncology'}
-              </p>
-            </div>
-          </div>
         </div>
-
       </div>
-    </header>
+
+      {/* Mobile Slide-Over Sidebar Drawer */}
+      {mobileOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-slate-950/75 backdrop-blur-sm"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="relative w-72 max-w-[85vw] h-full bg-slate-950 border-r border-slate-800 z-10 shadow-2xl">
+            {sidebarContent(false)}
+          </aside>
+        </div>
+      )}
+
+      {/* Desktop Left Sidebar (>= lg) */}
+      <aside
+        className={`hidden lg:flex lg:flex-col shrink-0 sticky top-0 h-screen z-40 border-r border-slate-800 bg-slate-950/90 backdrop-blur-md transition-all duration-200 ${
+          isCollapsed ? 'w-20' : 'w-72'
+        }`}
+      >
+        {sidebarContent(isCollapsed)}
+      </aside>
+    </>
   );
 };
