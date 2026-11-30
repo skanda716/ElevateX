@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { 
-  Building2, 
-  BrainCircuit, 
-  UserCheck, 
-  Sparkles, 
-  TrendingUp, 
-  ShieldCheck, 
-  Bell, 
+import {
+  Building2,
+  BrainCircuit,
+  UserCheck,
+  Sparkles,
+  TrendingUp,
+  ShieldCheck,
+  Bell,
   X,
   FileCheck2,
   AlertTriangle,
@@ -139,7 +139,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-['Plus_Jakarta_Sans',sans-serif]">
-      
+
       {/* Top Navbar with Persona Role Switcher */}
       <Navbar
         currentRole={currentRole}
@@ -157,7 +157,7 @@ export const App: React.FC = () => {
 
       {/* Main Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-        
+
         {/* Real-time Alerts Popover Dropdown */}
         {showAlertsPopover && (
           <div className="mb-4 p-4 rounded-xl glass-panel border border-slate-700 shadow-2xl relative animate-in fade-in duration-150">
@@ -166,7 +166,7 @@ export const App: React.FC = () => {
                 <Bell className="w-3.5 h-3.5 text-teal-400" />
                 Live Life Sciences Activity & Notifications
               </span>
-              <button 
+              <button
                 onClick={() => setShowAlertsPopover(false)}
                 className="text-slate-400 hover:text-white"
               >
