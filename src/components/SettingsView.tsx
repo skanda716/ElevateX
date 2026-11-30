@@ -56,10 +56,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 }) => {
   const t = TRANSLATIONS[language];
   const [langQuery, setLangQuery] = useState('');
-  const [selectedProfileRole, setSelectedProfileRole] = useState<UserRole>(
-    currentRole === 'management' ? 'rep' : currentRole
-  );
-  const [draft, setDraft] = useState<UserProfile>(profiles[selectedProfileRole]);
+  const [draft, setDraft] = useState<UserProfile>(profiles[currentRole]);
 
   const filteredLanguages = LANGUAGE_OPTIONS.filter(opt => {
     const q = langQuery.trim().toLowerCase();
@@ -73,19 +70,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   });
 
   useEffect(() => {
-    setDraft(profiles[selectedProfileRole]);
-  }, [selectedProfileRole, profiles]);
+    setDraft(profiles[currentRole]);
+  }, [currentRole, profiles]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onUpdateProfile(selectedProfileRole, draft);
+    onUpdateProfile(currentRole, draft);
   };
-
-  const roleTabs: { id: UserRole; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: 'rep', label: t.roles.rep, icon: Briefcase },
-    { id: 'customer', label: t.roles.customer, icon: Building2 },
-    { id: 'management', label: t.roles.management, icon: Users }
-  ];
 
   return (
     <div className="space-y-6">
@@ -131,11 +122,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button
               type="button"
               onClick={() => onChangeTheme('dark')}
-              className={`p-4 rounded-xl border text-left transition-all ${
-                theme === 'dark'
+              className={`p-4 rounded-xl border text-left transition-all ${theme === 'dark'
                   ? 'border-teal-500 bg-teal-500/10 shadow-md shadow-teal-500/10'
                   : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
-              }`}
+                }`}
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
@@ -154,11 +144,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button
               type="button"
               onClick={() => onChangeTheme('light')}
-              className={`p-4 rounded-xl border text-left transition-all ${
-                theme === 'light'
+              className={`p-4 rounded-xl border text-left transition-all ${theme === 'light'
                   ? 'border-teal-500 bg-teal-500/10 shadow-md shadow-teal-500/10'
                   : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
-              }`}
+                }`}
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
@@ -212,11 +201,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => onChangeLanguage(opt.id)}
-                  className={`p-3 rounded-xl border text-left transition-all flex items-center justify-between gap-2 ${
-                    active
+                  className={`p-3 rounded-xl border text-left transition-all flex items-center justify-between gap-2 ${active
                       ? 'border-teal-500 bg-teal-500/10 shadow-md shadow-teal-500/10'
                       : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
-                  }`}
+                    }`}
                 >
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-white truncate">{opt.nativeName}</p>
@@ -245,34 +233,21 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           </div>
 
-          {/* Profile Role Tabs */}
-          <div className="flex flex-wrap items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
-            {roleTabs.map((rt) => {
-              const Icon = rt.icon;
-              const active = selectedProfileRole === rt.id;
-              return (
-                <button
-                  key={rt.id}
-                  type="button"
-                  onClick={() => setSelectedProfileRole(rt.id)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    active
-                      ? 'bg-teal-500 text-slate-950 font-bold shadow-sm'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{rt.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
+            currentRole === 'management'
+              ? 'bg-teal-500/10 text-teal-300 border-teal-500/30'
+              : currentRole === 'rep'
+                ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+                : 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30'
+          }`}>
+            {currentRole === 'management' ? 'Executive Management' : currentRole === 'rep' ? 'Medical Representative' : 'Customer & Hospital'}
+          </span>
         </div>
 
         {/* Profile Summary Strip */}
         <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            {selectedProfileRole === 'rep' ? (
+            {currentRole === 'rep' ? (
               <img
                 src={currentRep.avatar}
                 alt={draft.name}
@@ -280,7 +255,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               />
             ) : (
               <div className="w-12 h-12 rounded-xl bg-teal-500/15 border border-teal-500/30 text-teal-400 flex items-center justify-center font-bold text-sm">
-                {selectedProfileRole === 'customer' ? 'HCP' : 'VP'}
+                {currentRole === 'customer' ? 'HCP' : 'VP'}
               </div>
             )}
             <div>
@@ -298,7 +273,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           </div>
 
-          {selectedProfileRole === 'rep' && (
+          {currentRole === 'rep' && (
             <div className="flex items-center gap-3 text-xs">
               <div className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-center">
                 <span className="text-[10px] text-slate-400 block">Win Rate</span>
@@ -376,9 +351,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <div>
             <label className="block text-slate-300 font-semibold mb-1.5">
-              {selectedProfileRole === 'rep'
+              {currentRole === 'rep'
                 ? 'Assigned Territory'
-                : selectedProfileRole === 'customer'
+                : currentRole === 'customer'
                   ? 'Hospital / Institution'
                   : 'Organization Unit'}
             </label>
@@ -396,9 +371,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <div>
             <label className="block text-slate-300 font-semibold mb-1.5">
-              {selectedProfileRole === 'rep'
+              {currentRole === 'rep'
                 ? 'Therapeutic Specialties'
-                : selectedProfileRole === 'customer'
+                : currentRole === 'customer'
                   ? 'Department & Accreditations'
                   : 'Governance Scope'}
             </label>
@@ -413,7 +388,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="md:col-span-2 flex flex-wrap items-center justify-end gap-3 pt-2">
             <button
               type="button"
-              onClick={() => onResetProfile(selectedProfileRole)}
+              onClick={() => onResetProfile(currentRole)}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold transition-all"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -428,31 +403,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </button>
           </div>
         </form>
-
-        {/* Quick Side-by-Side Comparison of Rep & Customer Profile Info */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-800 text-xs">
-          <div className="p-3.5 rounded-xl bg-slate-900/50 border border-slate-800 space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-cyan-400 flex items-center gap-1.5">
-                <Briefcase className="w-3.5 h-3.5" /> Medical Rep Profile
-              </span>
-              <span className="text-[10px] text-slate-400">{profiles.rep.organizationOrTerritory}</span>
-            </div>
-            <p className="font-semibold text-white">{profiles.rep.name} — {profiles.rep.title}</p>
-            <p className="text-[11px] text-slate-400">{profiles.rep.email} • {profiles.rep.phone}</p>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-slate-900/50 border border-slate-800 space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-emerald-400 flex items-center gap-1.5">
-                <Building2 className="w-3.5 h-3.5" /> Customer (HCP/Hospital) Profile
-              </span>
-              <span className="text-[10px] text-slate-400">{profiles.customer.accountCode}</span>
-            </div>
-            <p className="font-semibold text-white">{profiles.customer.name} — {profiles.customer.title}</p>
-            <p className="text-[11px] text-slate-400">{profiles.customer.organizationOrTerritory} • {profiles.customer.phone}</p>
-          </div>
-        </div>
       </section>
 
       {/* Role-Specific Operational Preferences */}

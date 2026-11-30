@@ -93,14 +93,24 @@ export const App: React.FC = () => {
     return false;
   });
 
-  const handleLogin = (role: UserRole, userEmail?: string) => {
+  const handleLogin = (role: UserRole, userEmail?: string, userName?: string) => {
     setCurrentRole(role);
     setIsAuthenticated(true);
     if (typeof window !== 'undefined') {
       window.localStorage.setItem('pharmalead_auth', 'true');
     }
-    const profile = profiles[role];
-    showToast(`Welcome, ${profile.name}! Signed into ${role === 'management' ? 'Management Command Center' : role === 'rep' ? 'Medical Representative Field Dashboard' : 'Customer & Hospital Portal'}.`);
+    if (userName || userEmail) {
+      setProfiles(prev => ({
+        ...prev,
+        [role]: {
+          ...prev[role],
+          ...(userName ? { name: userName } : {}),
+          ...(userEmail ? { email: userEmail } : {})
+        }
+      }));
+    }
+    const displayName = userName || profiles[role].name;
+    showToast(`Welcome, ${displayName}! Signed into ${role === 'management' ? 'Management Command Center' : role === 'rep' ? 'Medical Representative Field Dashboard' : 'Customer & Hospital Portal'}.`);
   };
 
   const handleLogout = () => {
@@ -277,14 +287,9 @@ export const App: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col lg:flex-row font-['Plus_Jakarta_Sans',sans-serif]">
 
-      {/* Left Sidebar Navigation with Persona, View & Settings Switcher */}
+      {/* Left Sidebar Navigation Dedicated to Logged-in Persona */}
       <Navbar
         currentRole={currentRole}
-        onChangeRole={(role) => {
-          setCurrentRole(role);
-          setIsSettingsOpen(false);
-          showToast(`Switched view to ${role === 'management' ? 'Management Dashboard' : role === 'rep' ? 'Medical Representative Dashboard' : 'Customer & Hospital Portal'}`);
-        }}
         mgmtTab={mgmtTab}
         onChangeMgmtTab={(tab) => {
           setMgmtTab(tab);
