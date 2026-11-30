@@ -29,3 +29,11 @@ dist-ssr
 .env.production
 .vite
 
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.sqlite3-journal
+
+

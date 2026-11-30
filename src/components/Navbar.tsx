@@ -40,6 +40,7 @@ interface NavbarProps {
   setSearchTerm: (term: string) => void;
   unreadAlertsCount: number;
   onToggleAlerts: () => void;
+  backendOnline?: boolean;
 }
 
 const ROLE_OPTIONS: { id: UserRole; label: string; shortLabel: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -78,7 +79,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenCapture,
   onOpenCopilot,
   unreadAlertsCount,
-  onToggleAlerts
+  onToggleAlerts,
+  backendOnline = false
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -175,11 +177,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={role.id}
                   onClick={() => handleSelectRole(role.id)}
                   title={roleLabel}
-                  className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                    isActive
+                  className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2.5 rounded-xl text-xs font-semibold transition-all ${isActive
                       ? 'bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-500/20'
                       : 'text-slate-400 hover:text-white hover:bg-slate-900/90'
-                  }`}
+                    }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
                   {!compact && <span className="truncate">{roleLabel}</span>}
@@ -206,11 +207,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                     key={tab.id}
                     onClick={() => handleSelectMgmtTab(tab.id)}
                     title={tab.label}
-                    className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2 rounded-xl text-xs font-semibold transition-all ${
-                      isActive
+                    className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2 rounded-xl text-xs font-semibold transition-all ${isActive
                         ? 'bg-teal-500/15 text-teal-400 border border-teal-500/30'
                         : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
-                    }`}
+                      }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
                     {!compact && <span className="truncate">{tab.label}</span>}
@@ -237,11 +237,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                     key={tab.id}
                     onClick={() => handleSelectCustomerTab(tab.id)}
                     title={tab.label}
-                    className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2 rounded-xl text-xs font-semibold transition-all ${
-                      isActive
+                    className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2 rounded-xl text-xs font-semibold transition-all ${isActive
                         ? 'bg-teal-500/15 text-teal-400 border border-teal-500/30'
                         : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
-                    }`}
+                      }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
                     {!compact && <span className="truncate">{tab.label}</span>}
@@ -320,15 +319,44 @@ export const Navbar: React.FC<NavbarProps> = ({
               setMobileOpen(false);
             }}
             title={t.settings}
-            className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2.5 text-xs font-semibold rounded-xl transition-all ${
-              isSettingsOpen
+            className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2.5 text-xs font-semibold rounded-xl transition-all ${isSettingsOpen
                 ? 'bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-500/20'
                 : 'bg-slate-900/70 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700'
-            }`}
+              }`}
           >
             <Settings className="w-4 h-4 shrink-0" />
             {!compact && <span>{t.settings}</span>}
           </button>
+        </div>
+
+        {/* Live Backend API Status Pill */}
+        <div className="pt-1">
+          {compact ? (
+            <div
+              className={`flex items-center justify-center p-2 rounded-xl border text-[10px] ${backendOnline
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                  : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+                }`}
+              title={backendOnline ? 'Backend API: Online (Port 8000)' : 'Backend API: Offline'}
+            >
+              <span className={`w-2 h-2 rounded-full ${backendOnline ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
+            </div>
+          ) : (
+            <div
+              className={`flex items-center justify-between px-3 py-2 rounded-xl border text-[10px] font-medium transition-all ${backendOnline
+                  ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300'
+                  : 'bg-amber-950/40 border-amber-500/30 text-amber-300'
+                }`}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <span className={`w-2 h-2 rounded-full shrink-0 ${backendOnline ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
+                <span className="truncate">{backendOnline ? 'FastAPI API: 8000' : 'Offline Engine'}</span>
+              </div>
+              <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700/60 text-slate-300 shrink-0">
+                {backendOnline ? 'Connected' : 'Mock'}
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -377,11 +405,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={onOpenSettings}
-            className={`p-2 rounded-lg border transition-all ${
-              isSettingsOpen
+            className={`p-2 rounded-lg border transition-all ${isSettingsOpen
                 ? 'bg-teal-500 text-slate-950 border-teal-500'
                 : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
-            }`}
+              }`}
             title={t.settings}
           >
             <Settings className="w-4 h-4" />
@@ -423,9 +450,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Desktop Left Sidebar (>= lg) */}
       <aside
-        className={`hidden lg:flex lg:flex-col shrink-0 sticky top-0 h-screen z-40 border-r border-slate-800 bg-slate-950/90 backdrop-blur-md transition-all duration-200 ${
-          isCollapsed ? 'w-20' : 'w-72'
-        }`}
+        className={`hidden lg:flex lg:flex-col shrink-0 sticky top-0 h-screen z-40 border-r border-slate-800 bg-slate-950/90 backdrop-blur-md transition-all duration-200 ${isCollapsed ? 'w-20' : 'w-72'
+          }`}
       >
         {sidebarContent(isCollapsed)}
       </aside>

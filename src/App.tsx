@@ -15,6 +15,7 @@ import { SmartAssignmentModal } from './components/SmartAssignmentModal';
 import { GenAICopilotDrawer } from './components/GenAICopilotDrawer';
 import { INITIAL_LEADS, INITIAL_SALES_REPS, INITIAL_ACTIVITIES } from './data/mockData';
 import { LANGUAGE_OPTIONS } from './i18n/translations';
+import { apiService } from './services/api';
 import {
   Lead,
   SalesRep,
@@ -80,6 +81,42 @@ export const App: React.FC = () => {
     return LANGUAGE_OPTIONS.some(opt => opt.id === saved) ? (saved as AppLanguage) : 'en';
   });
   const [profiles, setProfiles] = useState<Record<UserRole, UserProfile>>(DEFAULT_PROFILES);
+  const [backendOnline, setBackendOnline] = useState<boolean>(false);
+
+  // Sync with live FastAPI backend on port 8000
+  useEffect(() => {
+    let active = true;
+    const syncBackend = async () => {
+      const health = await apiService.checkHealth();
+      if (!active) return;
+      setBackendOnline(health.online);
+      if (health.online) {
+        try {
+          const [liveLeads, liveReps] = await Promise.all([
+            apiService.fetchLeads(),
+            apiService.fetchReps()
+          ]);
+          if (active && liveLeads && liveLeads.length > 0) {
+            setLeads(liveLeads);
+          }
+          if (active && liveReps && liveReps.length > 0) {
+            setSalesReps(liveReps);
+          }
+        } catch (e) {
+          console.warn('Backend sync error:', e);
+        }
+      }
+    };
+    syncBackend();
+    const interval = setInterval(async () => {
+      const h = await apiService.checkHealth();
+      if (active) setBackendOnline(h.online);
+    }, 12000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('theme-light', theme === 'light');
@@ -235,6 +272,7 @@ export const App: React.FC = () => {
         setSearchTerm={setSearchTerm}
         unreadAlertsCount={activities.length}
         onToggleAlerts={() => setShowAlertsPopover(!showAlertsPopover)}
+        backendOnline={backendOnline}
       />
 
       {/* Right Content Area */}
