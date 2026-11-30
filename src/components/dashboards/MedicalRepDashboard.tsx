@@ -1,22 +1,22 @@
 import React, { useState } from 'react';
-import { 
-  UserCheck, 
-  MapPin, 
-  Award, 
-  Calendar, 
-  Clock, 
-  CheckCircle2, 
-  Sparkles, 
-  Mail, 
-  Phone, 
-  Building2, 
-  FileText, 
-  Search, 
-  CheckSquare, 
-  Square, 
-  TrendingUp, 
-  Briefcase, 
-  ChevronRight, 
+import {
+  UserCheck,
+  MapPin,
+  Award,
+  Calendar,
+  Clock,
+  CheckCircle2,
+  Sparkles,
+  Mail,
+  Phone,
+  Building2,
+  FileText,
+  Search,
+  CheckSquare,
+  Square,
+  TrendingUp,
+  Briefcase,
+  ChevronRight,
   Send,
   Target,
   BarChart3,
@@ -50,8 +50,8 @@ export const MedicalRepDashboard: React.FC<MedicalRepDashboardProps> = ({
   const [activeFilter, setActiveFilter] = useState<'all' | 'hot' | 'stalled'>('all');
 
   // Leads assigned to this specific medical representative
-  const myAssignedLeads = leads.filter(l => 
-    l.assignedRepId === currentRep.id || 
+  const myAssignedLeads = leads.filter(l =>
+    l.assignedRepId === currentRep.id ||
     (l.territory.includes('Bengaluru') && !l.assignedRepId)
   );
 
@@ -77,13 +77,13 @@ export const MedicalRepDashboard: React.FC<MedicalRepDashboardProps> = ({
 
   return (
     <div className="space-y-6">
-      
+
       {/* Rep Profile Header Banner */}
       <div className="glass-panel p-5 rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 via-teal-950/20 to-slate-900 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <img 
-            src={currentRep.avatar} 
-            alt={currentRep.name} 
+          <img
+            src={currentRep.avatar}
+            alt={currentRep.name}
             className="w-14 h-14 rounded-2xl object-cover border-2 border-teal-500/40 shadow-lg"
           />
           <div>
@@ -151,11 +151,10 @@ export const MedicalRepDashboard: React.FC<MedicalRepDashboardProps> = ({
                 <div
                   key={visit.id}
                   onClick={() => setSelectedVisitId(visit.id)}
-                  className={`p-4 rounded-xl border transition-all cursor-pointer ${
-                    visit.id === selectedVisit.id
+                  className={`p-4 rounded-xl border transition-all cursor-pointer ${visit.id === selectedVisit.id
                       ? 'border-teal-500 bg-teal-950/20 shadow-lg'
                       : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
@@ -178,9 +177,8 @@ export const MedicalRepDashboard: React.FC<MedicalRepDashboardProps> = ({
                           <span className={`text-sm font-bold ${visit.completed ? 'line-through text-slate-500' : 'text-white'}`}>
                             {visit.organizationName}
                           </span>
-                          <span className={`px-2 py-0.5 text-[10px] font-bold rounded ${
-                            visit.priority === 'Urgent' ? 'bg-rose-500/20 text-rose-400' : 'bg-slate-800 text-slate-300'
-                          }`}>
+                          <span className={`px-2 py-0.5 text-[10px] font-bold rounded ${visit.priority === 'Urgent' ? 'bg-rose-500/20 text-rose-400' : 'bg-slate-800 text-slate-300'
+                            }`}>
                             {visit.priority}
                           </span>
                         </div>
@@ -320,25 +318,22 @@ export const MedicalRepDashboard: React.FC<MedicalRepDashboardProps> = ({
             <div className="flex items-center gap-1.5 text-xs">
               <button
                 onClick={() => setActiveFilter('all')}
-                className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
-                  activeFilter === 'all' ? 'bg-teal-500 text-slate-950 font-bold' : 'bg-slate-900 text-slate-400 hover:text-white'
-                }`}
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${activeFilter === 'all' ? 'bg-teal-500 text-slate-950 font-bold' : 'bg-slate-900 text-slate-400 hover:text-white'
+                  }`}
               >
                 All ({myAssignedLeads.length})
               </button>
               <button
                 onClick={() => setActiveFilter('hot')}
-                className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
-                  activeFilter === 'hot' ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-900 text-slate-400 hover:text-white'
-                }`}
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${activeFilter === 'hot' ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-900 text-slate-400 hover:text-white'
+                  }`}
               >
                 Hot Tiers ({myAssignedLeads.filter(l => l.tier === 'Hot').length})
               </button>
               <button
                 onClick={() => setActiveFilter('stalled')}
-                className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
-                  activeFilter === 'stalled' ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-900 text-slate-400 hover:text-white'
-                }`}
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${activeFilter === 'stalled' ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-900 text-slate-400 hover:text-white'
+                  }`}
               >
                 Stalled ({myAssignedLeads.filter(l => l.stalledWarning).length})
               </button>
@@ -375,9 +370,8 @@ export const MedicalRepDashboard: React.FC<MedicalRepDashboardProps> = ({
                         {lead.contactPerson} • {lead.designation}
                       </p>
                     </div>
-                    <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
-                      lead.tier === 'Hot' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                    }`}>
+                    <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${lead.tier === 'Hot' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                      }`}>
                       {lead.tier}
                     </span>
                   </div>

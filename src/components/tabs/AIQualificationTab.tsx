@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { 
-  BrainCircuit, 
-  Sparkles, 
-  Sliders, 
-  CheckCircle2, 
-  HelpCircle, 
-  Layers, 
-  TrendingUp, 
+import {
+  BrainCircuit,
+  Sparkles,
+  Sliders,
+  CheckCircle2,
+  HelpCircle,
+  Layers,
+  TrendingUp,
   Award,
   ArrowRight
 } from 'lucide-react';
@@ -25,7 +25,7 @@ export const AIQualificationTab: React.FC<AIQualificationTabProps> = ({
   onOpenCopilot
 }) => {
   const [selectedLeadId, setSelectedLeadId] = useState<string>(leads[0]?.id || '');
-  
+
   // Interactive Scoring Engine Weight Configurator
   const [orgTypeWeight, setOrgTypeWeight] = useState(25);
   const [productFitWeight, setProductFitWeight] = useState(25);
@@ -37,7 +37,7 @@ export const AIQualificationTab: React.FC<AIQualificationTabProps> = ({
 
   return (
     <div className="space-y-6">
-      
+
       {/* Banner */}
       <div className="glass-panel p-6 rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900/90 via-teal-950/20 to-slate-900/90 relative overflow-hidden">
         <div className="max-w-2xl">
@@ -56,10 +56,10 @@ export const AIQualificationTab: React.FC<AIQualificationTabProps> = ({
 
       {/* Main Grid: Left Configurator / Matrix, Right Explainability Card */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
+
         {/* Left Column: Interactive Weights + Leads List (7 cols) */}
         <div className="lg:col-span-7 space-y-6">
-          
+
           {/* Interactive Weight Configurator Card */}
           <div className="glass-card p-5 rounded-xl border border-slate-800">
             <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
@@ -78,11 +78,11 @@ export const AIQualificationTab: React.FC<AIQualificationTabProps> = ({
                   <span>Organization Type & Clinical Accreditation (NABH/JCI):</span>
                   <span className="font-mono text-teal-400 font-bold">{orgTypeWeight}%</span>
                 </div>
-                <input 
-                  type="range" 
-                  min="10" 
-                  max="40" 
-                  value={orgTypeWeight} 
+                <input
+                  type="range"
+                  min="10"
+                  max="40"
+                  value={orgTypeWeight}
                   onChange={(e) => setOrgTypeWeight(Number(e.target.value))}
                   className="w-full accent-teal-400 bg-slate-800 h-1.5 rounded-lg"
                 />
@@ -93,11 +93,11 @@ export const AIQualificationTab: React.FC<AIQualificationTabProps> = ({
                   <span>Therapeutic Synergy & Product Interest Fit:</span>
                   <span className="font-mono text-teal-400 font-bold">{productFitWeight}%</span>
                 </div>
-                <input 
-                  type="range" 
-                  min="10" 
-                  max="40" 
-                  value={productFitWeight} 
+                <input
+                  type="range"
+                  min="10"
+                  max="40"
+                  value={productFitWeight}
                   onChange={(e) => setProductFitWeight(Number(e.target.value))}
                   className="w-full accent-teal-400 bg-slate-800 h-1.5 rounded-lg"
                 />
@@ -108,11 +108,11 @@ export const AIQualificationTab: React.FC<AIQualificationTabProps> = ({
                   <span>Purchase Intent Velocity (Immediate 0-30d vs Budgetary):</span>
                   <span className="font-mono text-teal-400 font-bold">{intentWeight}%</span>
                 </div>
-                <input 
-                  type="range" 
-                  min="10" 
-                  max="40" 
-                  value={intentWeight} 
+                <input
+                  type="range"
+                  min="10"
+                  max="40"
+                  value={intentWeight}
                   onChange={(e) => setIntentWeight(Number(e.target.value))}
                   className="w-full accent-teal-400 bg-slate-800 h-1.5 rounded-lg"
                 />
@@ -123,11 +123,11 @@ export const AIQualificationTab: React.FC<AIQualificationTabProps> = ({
                   <span>Engagement Level (Conference Booth, Protocol Downloads):</span>
                   <span className="font-mono text-teal-400 font-bold">{engagementWeight}%</span>
                 </div>
-                <input 
-                  type="range" 
-                  min="5" 
-                  max="30" 
-                  value={engagementWeight} 
+                <input
+                  type="range"
+                  min="5"
+                  max="30"
+                  value={engagementWeight}
                   onChange={(e) => setEngagementWeight(Number(e.target.value))}
                   className="w-full accent-teal-400 bg-slate-800 h-1.5 rounded-lg"
                 />
@@ -149,11 +149,10 @@ export const AIQualificationTab: React.FC<AIQualificationTabProps> = ({
                   <div
                     key={l.id}
                     onClick={() => setSelectedLeadId(l.id)}
-                    className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
-                      isSelected
+                    className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${isSelected
                         ? 'border-teal-500 bg-teal-950/20 shadow-sm'
                         : 'border-slate-800/80 bg-slate-900/50 hover:border-slate-700'
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center font-mono font-bold text-teal-400 text-sm border border-slate-700">
@@ -162,10 +161,9 @@ export const AIQualificationTab: React.FC<AIQualificationTabProps> = ({
                       <div>
                         <div className="flex items-center gap-2">
                           <h4 className="text-xs font-bold text-white">{l.organizationName}</h4>
-                          <span className={`px-1.5 py-0.2 text-[9px] font-bold rounded ${
-                            l.tier === 'Hot' ? 'bg-emerald-500/20 text-emerald-400' :
-                            l.tier === 'Warm' ? 'bg-amber-500/20 text-amber-400' : 'bg-slate-700 text-slate-300'
-                          }`}>
+                          <span className={`px-1.5 py-0.2 text-[9px] font-bold rounded ${l.tier === 'Hot' ? 'bg-emerald-500/20 text-emerald-400' :
+                              l.tier === 'Warm' ? 'bg-amber-500/20 text-amber-400' : 'bg-slate-700 text-slate-300'
+                            }`}>
                             {l.tier}
                           </span>
                         </div>

@@ -9,6 +9,7 @@ import { ManagementDashboard } from './components/dashboards/ManagementDashboard
 import { MedicalRepDashboard } from './components/dashboards/MedicalRepDashboard';
 import { CustomerPortalDashboard } from './components/dashboards/CustomerPortalDashboard';
 import { SettingsView } from './components/SettingsView';
+import { LoginScreen } from './components/LoginScreen';
 import { LeadCaptureModal } from './components/LeadCaptureModal';
 import { LeadDetailDrawer } from './components/LeadDetailDrawer';
 import { SmartAssignmentModal } from './components/SmartAssignmentModal';
@@ -84,6 +85,32 @@ export const App: React.FC = () => {
   });
   const [profiles, setProfiles] = useState<Record<UserRole, UserProfile>>(DEFAULT_PROFILES);
   const [backendOnline, setBackendOnline] = useState<boolean>(false);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      const savedAuth = window.localStorage.getItem('pharmalead_auth');
+      return savedAuth === 'true';
+    }
+    return false;
+  });
+
+  const handleLogin = (role: UserRole, userEmail?: string) => {
+    setCurrentRole(role);
+    setIsAuthenticated(true);
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem('pharmalead_auth', 'true');
+    }
+    const profile = profiles[role];
+    showToast(`Welcome, ${profile.name}! Signed into ${role === 'management' ? 'Management Command Center' : role === 'rep' ? 'Medical Representative Field Dashboard' : 'Customer & Hospital Portal'}.`);
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    setIsSettingsOpen(false);
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem('pharmalead_auth');
+    }
+    showToast('Signed out of PharmaLead AI session successfully.');
+  };
 
   // Sync with live FastAPI backend on port 8000
   useEffect(() => {
@@ -243,6 +270,10 @@ export const App: React.FC = () => {
     territory: activeRepProfile.organizationOrTerritory
   };
 
+  if (!isAuthenticated) {
+    return <LoginScreen onLogin={handleLogin} language={language} />;
+  }
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col lg:flex-row font-['Plus_Jakarta_Sans',sans-serif]">
 
@@ -280,6 +311,7 @@ export const App: React.FC = () => {
         unreadAlertsCount={activities.length}
         onToggleAlerts={() => setShowAlertsPopover(!showAlertsPopover)}
         backendOnline={backendOnline}
+        onLogout={handleLogout}
       />
 
       {/* Right Content Area */}
@@ -341,6 +373,7 @@ export const App: React.FC = () => {
               }}
               currentRep={effectiveCurrentRep}
               onBack={() => setIsSettingsOpen(false)}
+              onLogout={handleLogout}
             />
           ) : (
             <>

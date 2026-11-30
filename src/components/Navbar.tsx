@@ -18,7 +18,8 @@ import {
   ChevronRight,
   Menu,
   X,
-  Settings
+  Settings,
+  LogOut
 } from 'lucide-react';
 import { AppLanguage, CustomerTab, ManagementTab, RepTab, UserProfile, UserRole } from '../types';
 import { TRANSLATIONS } from '../i18n/translations';
@@ -43,6 +44,7 @@ interface NavbarProps {
   unreadAlertsCount: number;
   onToggleAlerts: () => void;
   backendOnline?: boolean;
+  onLogout: () => void;
 }
 
 const ROLE_OPTIONS: { id: UserRole; label: string; shortLabel: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -91,7 +93,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenCopilot,
   unreadAlertsCount,
   onToggleAlerts,
-  backendOnline = false
+  backendOnline = false,
+  onLogout
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -405,17 +408,17 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* Bottom Profile Footer */}
-      <button
-        type="button"
-        onClick={() => {
-          onOpenSettings();
-          setMobileOpen(false);
-        }}
-        title={`${profileName} — ${t.settings}`}
-        className="w-full p-3 border-t border-slate-800/90 bg-slate-950/60 hover:bg-slate-900/70 transition-colors text-left"
-      >
-        <div className={`flex items-center ${compact ? 'justify-center' : 'gap-2.5 px-1'}`}>
+      {/* Bottom Profile & Logout Footer */}
+      <div className="p-3 border-t border-slate-800/90 bg-slate-950/60 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            onOpenSettings();
+            setMobileOpen(false);
+          }}
+          title={`${profileName} — ${t.settings}`}
+          className="flex-1 flex items-center gap-2.5 px-1 py-1 rounded-xl hover:bg-slate-900/70 transition-colors text-left min-w-0"
+        >
           <div className={`w-9 h-9 rounded-full border flex items-center justify-center text-xs font-bold shrink-0 ${profileBadgeClasses}`}>
             {profileBadge}
           </div>
@@ -425,8 +428,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               <p className="text-[10px] text-slate-400 truncate">{profileTitle}</p>
             </div>
           )}
-        </div>
-      </button>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            onLogout();
+            setMobileOpen(false);
+          }}
+          title="Sign Out of Workspace"
+          className="p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all shrink-0"
+        >
+          <LogOut className="w-4 h-4" />
+        </button>
+      </div>
     </div>
   );
 
@@ -476,6 +491,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {unreadAlertsCount}
               </span>
             )}
+          </button>
+          <button
+            onClick={onLogout}
+            className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-rose-400 hover:border-rose-500/30"
+            title="Sign Out"
+          >
+            <LogOut className="w-4 h-4" />
           </button>
         </div>
       </div>

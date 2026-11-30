@@ -16,7 +16,13 @@ import {
   ArrowLeft,
   RotateCcw,
   Save,
-  Search
+  Search,
+  LogOut,
+  Sliders,
+  ShieldCheck,
+  Cpu,
+  Bell,
+  FileText
 } from 'lucide-react';
 import { AppLanguage, AppTheme, SalesRep, UserProfile, UserRole } from '../types';
 import { LANGUAGE_OPTIONS, TRANSLATIONS } from '../i18n/translations';
@@ -32,6 +38,7 @@ interface SettingsViewProps {
   onResetProfile: (role: UserRole) => void;
   currentRep: SalesRep;
   onBack: () => void;
+  onLogout: () => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
@@ -44,7 +51,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onUpdateProfile,
   onResetProfile,
   currentRep,
-  onBack
+  onBack,
+  onLogout
 }) => {
   const t = TRANSLATIONS[language];
   const [langQuery, setLangQuery] = useState('');
@@ -444,6 +452,113 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <p className="font-semibold text-white">{profiles.customer.name} — {profiles.customer.title}</p>
             <p className="text-[11px] text-slate-400">{profiles.customer.organizationOrTerritory} • {profiles.customer.phone}</p>
           </div>
+        </div>
+      </section>
+
+      {/* Role-Specific Operational Preferences */}
+      <section className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
+        <div className="flex items-center gap-2 pb-3 border-b border-slate-800">
+          <Sliders className="w-4 h-4 text-teal-400" />
+          <h2 className="text-base font-bold text-white">
+            {currentRole === 'management'
+              ? 'Executive Governance & Scoring Preferences'
+              : currentRole === 'rep'
+                ? 'Field Representative Route & Communication Preferences'
+                : 'Hospital Formulary & Communication Consent Preferences'}
+          </h2>
+        </div>
+
+        {currentRole === 'management' && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
+              <span className="font-bold text-teal-400 block">SciPy Hungarian Optimization</span>
+              <p className="text-slate-400">Territory distance weight: 1.0 • Workload balancing penalty: 1.5 • Therapeutic focus bonus: 0.4</p>
+              <span className="text-[10px] text-emerald-400 font-medium">Bipartite Matching Active</span>
+            </div>
+            <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
+              <span className="font-bold text-cyan-400 block">Lead Qualification Thresholds</span>
+              <p className="text-slate-400">Hot Tier: ≥ 70% probability • Warm Tier: 40–69% • Cold: &lt; 40%</p>
+              <span className="text-[10px] text-teal-400 font-medium">Auto-Ingestion Enabled</span>
+            </div>
+            <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
+              <span className="font-bold text-emerald-400 block">Compliance Audit Archival</span>
+              <p className="text-slate-400">DPDPA 2023 &amp; HIPAA audit logs retained for 7 years in immutable SQLite ledger.</p>
+              <span className="text-[10px] text-emerald-400 font-medium">Audit Trail Operational</span>
+            </div>
+          </div>
+        )}
+
+        {currentRole === 'rep' && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
+              <span className="font-bold text-emerald-400 block">Daily Beat Routing</span>
+              <p className="text-slate-400">Route sequencing automatically orders emergency trauma &amp; ICU calls first.</p>
+              <span className="text-[10px] text-teal-400 font-medium">Intra-City Haversine Routing</span>
+            </div>
+            <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
+              <span className="font-bold text-teal-400 block">Pre-Call Detailing Tone</span>
+              <p className="text-slate-400">AI field assistant drafts peer-reviewed trial reprints and pharmacoeconomic data.</p>
+              <span className="text-[10px] text-cyan-400 font-medium">Clinical Standard</span>
+            </div>
+            <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
+              <span className="font-bold text-cyan-400 block">Follow-Up Channels</span>
+              <p className="text-slate-400">Automated compliant summary dispatch via WhatsApp Business &amp; institutional email.</p>
+              <span className="text-[10px] text-emerald-400 font-medium">Verified Channels</span>
+            </div>
+          </div>
+        )}
+
+        {currentRole === 'customer' && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
+              <span className="font-bold text-cyan-400 block">Formulary Updates</span>
+              <p className="text-slate-400">Receive priority alerts for newly approved oncological &amp; biologics batches.</p>
+              <span className="text-[10px] text-emerald-400 font-medium">Opted-In</span>
+            </div>
+            <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
+              <span className="font-bold text-teal-400 block">CME &amp; Scientific Conferences</span>
+              <p className="text-slate-400">Invitations to continuing medical education webinars &amp; advisory boards.</p>
+              <span className="text-[10px] text-teal-400 font-medium">Quarterly Digest</span>
+            </div>
+            <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
+              <span className="font-bold text-emerald-400 block">DPDPA Consent Control</span>
+              <p className="text-slate-400">Strictly no promotional cold calling. All engagements routed through medical affairs.</p>
+              <span className="text-[10px] text-emerald-400 font-medium">Governed &amp; Encrypted</span>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Session Security & Sign Out Section */}
+      <section className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <h2 className="text-base font-bold text-white">Session Security &amp; Workspace Sign Out</h2>
+          </div>
+          <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-semibold">
+            Active Session
+          </span>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+          <div>
+            <p className="text-slate-300 font-semibold">
+              Currently signed in as <span className="text-teal-400 font-bold">{profiles[currentRole].name}</span> ({currentRole.toUpperCase()})
+            </p>
+            <p className="text-slate-500 text-[11px] mt-0.5">
+              Signing out will lock access to patient-sensitive institutional pipelines and return to the secure sign-in portal.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onLogout}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/30 hover:border-rose-500 font-bold transition-all shrink-0"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Sign Out of Workspace</span>
+          </button>
         </div>
       </section>
     </div>
