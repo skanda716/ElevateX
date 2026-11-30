@@ -388,6 +388,7 @@ export const App: React.FC = () => {
                   salesReps={salesReps}
                   activities={activities}
                   activeTab={mgmtTab}
+                  userProfile={profiles.management}
                   onSelectLead={handleSelectLead}
                   onOpenAssign={handleOpenAssignModal}
                   onOpenCopilot={handleOpenCopilotForLead}
@@ -402,6 +403,7 @@ export const App: React.FC = () => {
                   currentRep={effectiveCurrentRep}
                   leads={leads}
                   activeTab={repTab}
+                  userProfile={profiles.rep}
                   onSelectLead={handleSelectLead}
                   onOpenCopilot={handleOpenCopilotForLead}
                   onOpenCapture={() => setIsCaptureModalOpen(true)}
@@ -467,6 +469,7 @@ export const App: React.FC = () => {
         onClose={() => setIsCopilotOpen(false)}
         selectedLead={focusedLead || leads[0]}
         allLeads={leads}
+        userProfile={profiles[currentRole]}
       />
 
       {/* Toast Notification */}

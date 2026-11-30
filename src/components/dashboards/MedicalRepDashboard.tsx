@@ -24,13 +24,14 @@ import {
   ShieldCheck,
   Compass
 } from 'lucide-react';
-import { Lead, SalesRep, RepVisitTask, RepTab } from '../../types';
+import { Lead, SalesRep, RepVisitTask, RepTab, UserProfile } from '../../types';
 import { INITIAL_REP_VISITS } from '../../data/mockData';
 
 interface MedicalRepDashboardProps {
   currentRep: SalesRep;
   leads: Lead[];
   activeTab?: RepTab;
+  userProfile?: UserProfile;
   onSelectLead: (lead: Lead) => void;
   onOpenCopilot: (lead: Lead) => void;
   onOpenCapture: () => void;
@@ -40,10 +41,12 @@ export const MedicalRepDashboard: React.FC<MedicalRepDashboardProps> = ({
   currentRep,
   leads,
   activeTab = 'accounts',
+  userProfile,
   onSelectLead,
   onOpenCopilot,
   onOpenCapture
 }) => {
+  const displayName = userProfile?.name || currentRep.name;
   const [visits, setVisits] = useState<RepVisitTask[]>(INITIAL_REP_VISITS);
   const [selectedVisitId, setSelectedVisitId] = useState<string>(visits[0]?.id || '');
   const [searchTerm, setSearchTerm] = useState('');
@@ -78,23 +81,25 @@ export const MedicalRepDashboard: React.FC<MedicalRepDashboardProps> = ({
   return (
     <div className="space-y-6">
 
-      {/* Rep Profile Header Banner */}
-      <div className="glass-panel p-5 rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 via-teal-950/20 to-slate-900 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      {/* Rep Profile Header Banner with Personalized Greeting */}
+      <div className="glass-panel p-5 rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 via-teal-950/20 to-slate-900 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
         <div className="flex items-center gap-4">
           <img
             src={currentRep.avatar}
-            alt={currentRep.name}
+            alt={displayName}
             className="w-14 h-14 rounded-2xl object-cover border-2 border-teal-500/40 shadow-lg"
           />
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-white">{currentRep.name}</h1>
+              <h1 className="text-xl font-bold text-white">
+                Hi, <span className="text-teal-400">{displayName}!</span>
+              </h1>
               <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 {currentRep.status}
               </span>
             </div>
             <p className="text-xs text-slate-400">
-              {currentRep.role} • <span className="text-teal-400">{currentRep.territory}</span>
+              {userProfile?.title || currentRep.role} • <span className="text-teal-400">{userProfile?.organizationOrTerritory || currentRep.territory}</span>
             </p>
             <div className="flex items-center gap-2 mt-1.5 text-[11px] text-slate-300">
               <span className="bg-slate-800 px-2 py-0.5 rounded text-teal-300">

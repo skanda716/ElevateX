@@ -59,8 +59,8 @@ export const CustomerPortalDashboard: React.FC<CustomerPortalDashboardProps> = (
   return (
     <div className="space-y-6">
       
-      {/* Customer Institution Header Banner */}
-      <div className="glass-panel p-5 rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 via-teal-950/20 to-slate-900 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      {/* Customer Institution Header Banner with Personalized Greeting */}
+      <div className="glass-panel p-5 rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 via-teal-950/20 to-slate-900 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
         <div className="flex items-center gap-3.5">
           <div className="w-14 h-14 rounded-2xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-400">
             <Building2 className="w-7 h-7" />
@@ -68,19 +68,21 @@ export const CustomerPortalDashboard: React.FC<CustomerPortalDashboardProps> = (
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold text-white">
-                {customerProfile?.organizationOrTerritory || 'Manipal Comprehensive Cancer Center'}
+                Hi, <span className="text-teal-400">{customerProfile?.name || 'Dr. K. S. Ramesh'}!</span>
               </h1>
               <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20">
                 {customerProfile?.accountCode || 'Institutional Account #MCC-8821'}
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              {customerProfile?.name || 'Dr. K. S. Ramesh'} • {customerProfile?.title || 'Director of Oncology & Chief Tumor Board'} ({customerProfile?.specialtiesOrDepartment || 'NABH & JCI Accredited'})
+            <p className="text-xs text-slate-300 mt-0.5">
+              {customerProfile?.organizationOrTerritory || 'Manipal Comprehensive Cancer Center'} • {customerProfile?.title || 'Director of Oncology & Chief Tumor Board'}
             </p>
-            <div className="flex items-center gap-2 mt-1 text-[11px] text-slate-300">
+            <div className="flex items-center gap-2 mt-1 text-[11px] text-slate-400">
               <span className="text-emerald-400 flex items-center gap-1 font-medium">
                 <ShieldCheck className="w-3.5 h-3.5" /> DPDPA Institutional Consent Verified
               </span>
+              <span>•</span>
+              <span>{customerProfile?.specialtiesOrDepartment || 'NABH & JCI Accredited'}</span>
             </div>
           </div>
         </div>

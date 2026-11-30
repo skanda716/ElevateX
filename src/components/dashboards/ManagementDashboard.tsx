@@ -11,7 +11,7 @@ import {
   Layers,
   MapPin
 } from 'lucide-react';
-import { Lead, SalesRep, ActivityEvent, LeadStage, ManagementTab } from '../../types';
+import { Lead, SalesRep, ActivityEvent, LeadStage, ManagementTab, UserProfile } from '../../types';
 import { apiService } from '../../services/api';
 import { MetricsOverview } from '../MetricsOverview';
 import { LeadDirectoryTab } from '../tabs/LeadDirectoryTab';
@@ -26,6 +26,7 @@ interface ManagementDashboardProps {
   salesReps: SalesRep[];
   activities: ActivityEvent[];
   activeTab?: ManagementTab;
+  userProfile?: UserProfile;
   onSelectLead: (lead: Lead) => void;
   onOpenAssign: (lead: Lead) => void;
   onOpenCopilot: (lead: Lead) => void;
@@ -39,6 +40,7 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
   salesReps,
   activities,
   activeTab = 'overview',
+  userProfile,
   onSelectLead,
   onOpenAssign,
   onOpenCopilot,
@@ -47,6 +49,7 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
   onUpdateStage
 }) => {
   const mgmtTab = activeTab;
+  const userName = userProfile?.name || 'Dr. Rajesh Rao';
 
   const [isBatchSolving, setIsBatchSolving] = useState(false);
   const [batchSolvedMessage, setBatchSolvedMessage] = useState<string | null>(null);
@@ -80,18 +83,18 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
   return (
     <div className="space-y-6">
       
-      {/* Management Top Header Banner */}
-      <div className="glass-panel p-5 rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900/90 via-teal-950/20 to-slate-900/90 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      {/* Management Top Header Banner with Personalized Greeting */}
+      <div className="glass-panel p-5 rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900/90 via-teal-950/30 to-slate-900/90 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-semibold mb-2">
             <Cpu className="w-3.5 h-3.5" />
-            Executive Leadership & Commercial Operations Dashboard
+            Executive Leadership & Commercial Operations
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-            PharmaLead <span className="text-teal-400">Enterprise Command Center</span>
+            Hi, <span className="text-teal-400">{userName}!</span> Welcome to your Command Center
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Omnichannel ingestion, XGBoost scoring, Hungarian territory balancing, and compliance governance.
+            Omnichannel ingestion, XGBoost qualification, Hungarian territory optimization, and DPDPA compliance governance.
           </p>
         </div>
 
