@@ -117,7 +117,7 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
       {/* High-Level Metrics Overview */}
       <MetricsOverview leads={leads} />
 
-      {/* Sub-Navigation for Management */}
+      {/* Sub-Navigation for Management with Explicit Module Mapping */}
       <div className="border-b border-slate-800 flex items-center gap-2 overflow-x-auto pb-1 text-xs font-semibold">
         <button
           onClick={() => setMgmtTab('overview')}
@@ -128,7 +128,7 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
-          <span>Executive Summary & Deduplication</span>
+          <span>Module 6: Management Dashboard</span>
         </button>
 
         <button
@@ -140,7 +140,7 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
           }`}
         >
           <Building2 className="w-3.5 h-3.5" />
-          <span>Omnichannel Ingestion Directory</span>
+          <span>Module 1: Lead Capture & Ingestion</span>
         </button>
 
         <button
@@ -152,7 +152,7 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
           }`}
         >
           <BrainCircuit className="w-3.5 h-3.5" />
-          <span>XGBoost + SHAP Scoring Engine</span>
+          <span>Module 2: AI Qualification & XAI</span>
         </button>
 
         <button
@@ -164,19 +164,7 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
           }`}
         >
           <UserCheck className="w-3.5 h-3.5" />
-          <span>Territory & Workload Balancer</span>
-        </button>
-
-        <button
-          onClick={() => setMgmtTab('pipeline')}
-          className={`flex items-center gap-1.5 py-2.5 px-3.5 border-b-2 rounded-t-lg transition-all whitespace-nowrap ${
-            mgmtTab === 'pipeline'
-              ? 'border-teal-400 text-teal-400 bg-teal-500/10'
-              : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <TrendingUp className="w-3.5 h-3.5" />
-          <span>Opportunity Pipeline & Kanban</span>
+          <span>Module 3: Intelligent Assignment</span>
         </button>
 
         <button
@@ -188,7 +176,19 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
           }`}
         >
           <Sparkles className="w-3.5 h-3.5" />
-          <span>GenAI Sales Copilot (RAG)</span>
+          <span>Module 4: GenAI Acceleration & NBA</span>
+        </button>
+
+        <button
+          onClick={() => setMgmtTab('pipeline')}
+          className={`flex items-center gap-1.5 py-2.5 px-3.5 border-b-2 rounded-t-lg transition-all whitespace-nowrap ${
+            mgmtTab === 'pipeline'
+              ? 'border-teal-400 text-teal-400 bg-teal-500/10'
+              : 'border-transparent text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <TrendingUp className="w-3.5 h-3.5" />
+          <span>Module 5: Opportunity Prediction</span>
         </button>
 
         <button
@@ -200,7 +200,7 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
           }`}
         >
           <ShieldCheck className="w-3.5 h-3.5" />
-          <span>Consent & Regulatory Audit</span>
+          <span>Compliance & Audit Logs</span>
         </button>
       </div>
 
