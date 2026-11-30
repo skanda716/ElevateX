@@ -84,7 +84,8 @@ export interface SalesRep {
   winRate: number;
   activeDealsCount: number;
   quarterlyQuotaAchieved: number;
-  status: 'Available' | 'High Workload' | 'On Field';
+  status: 'Available' | 'High Workload' | 'On Field' | 'On Leave';
+  isOnLeave?: boolean;
 }
 
 export interface Lead {

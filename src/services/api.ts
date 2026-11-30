@@ -133,6 +133,14 @@ export const apiService = {
 
       return data.map((r: any, idx: number) => {
         const mockMatch = INITIAL_SALES_REPS[idx % INITIAL_SALES_REPS.length];
+        const isOnLeave = Boolean(r.is_on_leave);
+        let status: SalesRep['status'] = 'Available';
+        if (isOnLeave) {
+          status = 'On Leave';
+        } else if (r.open_leads > (r.capacity * 0.7)) {
+          status = 'High Workload';
+        }
+
         return {
           id: r.id,
           name: r.name,
@@ -148,7 +156,8 @@ export const apiService = {
           winRate: mockMatch.winRate,
           activeDealsCount: r.open_leads || 0,
           quarterlyQuotaAchieved: mockMatch.quarterlyQuotaAchieved,
-          status: (r.open_leads > (r.capacity * 0.7) ? 'High Workload' : 'Available') as any
+          status,
+          isOnLeave
         };
       });
     } catch {
@@ -176,17 +185,39 @@ export const apiService = {
     }
   },
 
-  async batchAssign(method: 'hungarian' | 'naive') {
+  async batchAssign(method: 'hungarian' | 'naive' = 'hungarian', priorityOnly = false) {
     try {
       const res = await fetch(`${API_BASE}/assign/batch`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ method })
+        body: JSON.stringify({
+          method,
+          exclude_reps_on_leave: true,
+          priority_only: priorityOnly
+        })
       });
       if (!res.ok) throw new Error('Batch assign error');
       return await res.json();
     } catch (e) {
       console.warn('Batch assign fallback:', e);
+      return null;
+    }
+  },
+
+  async toggleRepLeave(repId: string, isOnLeave: boolean, reason?: string) {
+    try {
+      const res = await fetch(`${API_BASE}/assign/reps/${repId}/leave`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          is_on_leave: isOnLeave,
+          leave_reason: reason || 'Medical / Emergency Leave'
+        })
+      });
+      if (!res.ok) throw new Error('Toggle leave error');
+      return await res.json();
+    } catch (e) {
+      console.warn('Toggle leave error:', e);
       return null;
     }
   },

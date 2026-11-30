@@ -13,7 +13,9 @@ import {
   Bell,
   RefreshCw,
   Cpu,
-  Layers
+  Layers,
+  UserX,
+  ShieldCheck
 } from 'lucide-react';
 import { Lead, SalesRep } from '../../types';
 import { apiService, AssignmentComparison } from '../../services/api';
@@ -35,6 +37,12 @@ export const TerritoryAssignmentTab: React.FC<TerritoryAssignmentTabProps> = ({
   const [isSimulating, setIsSimulating] = useState(false);
   const [comparison, setComparison] = useState<AssignmentComparison | null>(null);
   const [isOptimizing, setIsOptimizing] = useState(false);
+  const [repsList, setRepsList] = useState<SalesRep[]>(salesReps);
+  const [leaveMessage, setLeaveMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    setRepsList(salesReps);
+  }, [salesReps]);
 
   useEffect(() => {
     apiService.compareAssignments().then(res => {
@@ -42,19 +50,52 @@ export const TerritoryAssignmentTab: React.FC<TerritoryAssignmentTabProps> = ({
     });
   }, []);
 
-  const handleRunHungarianOptimization = async () => {
+  const handleRunHungarianOptimization = async (priorityOnly = false) => {
     setIsOptimizing(true);
     try {
-      await apiService.batchAssign('hungarian');
+      await apiService.batchAssign('hungarian', priorityOnly);
       const updatedComp = await apiService.compareAssignments();
       if (updatedComp) setComparison(updatedComp);
+      setLeaveMessage(
+        priorityOnly
+          ? 'Priority Hot leads dynamically reassigned to available representatives excluding members on leave!'
+          : 'Global Hungarian matrix resolved optimal distribution across active representatives.'
+      );
+      setTimeout(() => setLeaveMessage(null), 6000);
     } finally {
       setIsOptimizing(false);
     }
   };
 
-  // Run the exact Example Scenario from the Problem Statement:
-  // "A new oncology-related opportunity arises from a hospital in Bengaluru. The platform (1) identifies it as oncology-related, (2) checks hospital's territory, (3) finds reps with oncology expertise, (4) evaluates workload and availability, (5) recommends most suitable rep, (6) assigns lead and triggers notification."
+  const handleToggleLeave = async (rep: SalesRep) => {
+    const newLeaveState = !rep.isOnLeave;
+    try {
+      await apiService.toggleRepLeave(rep.id, newLeaveState);
+    } catch {
+      // fallback local update
+    }
+
+    setRepsList(prev => prev.map(r => {
+      if (r.id === rep.id) {
+        return {
+          ...r,
+          isOnLeave: newLeaveState,
+          status: newLeaveState ? 'On Leave' : 'Available',
+          currentWorkload: newLeaveState ? 0 : r.currentWorkload
+        };
+      }
+      return r;
+    }));
+
+    setLeaveMessage(
+      newLeaveState
+        ? `${rep.name} placed on leave. Open hospital accounts auto-queued for Hungarian re-assignment!`
+        : `${rep.name} returned from leave and is available for routing.`
+    );
+    setTimeout(() => setLeaveMessage(null), 6000);
+  };
+
+  // Run the exact Example Scenario from the Problem Statement with 2 reps on leave
   const runProblemStatementScenario = () => {
     setIsSimulating(true);
     setSimulationLog([]);
@@ -62,8 +103,8 @@ export const TerritoryAssignmentTab: React.FC<TerritoryAssignmentTabProps> = ({
     const steps = [
       'Step 1: Identifying lead profile... Found: "Manipal Comprehensive Cancer Center" (Oncology therapeutic classification).',
       'Step 2: Checking geographic sales territory... Target Territory: "Bengaluru & South Zone".',
-      'Step 3: Querying sales specialists with active Oncology & Genomic diagnostics expertise.',
-      'Step 4: Evaluating representative workload & capacity balance... Dr. Vikram Malhotra: 14/20 capacity (Available), Ananya Sharma: 18/20 (High Workload).',
+      'Step 3: Auditing workforce status... Detected 2 specialists currently on leave (Ananya Sharma & Dr. Sneha Roy). Excluding them from assignment pool.',
+      'Step 4: Evaluating active representative workload & capacity balance... Dr. Vikram Malhotra: Available (14/20 capacity, localized in Bengaluru).',
       'Step 5: Ranking candidate scores... Dr. Vikram Malhotra achieves 95% Match Fit Score (84% win rate, localized in Bengaluru).',
       'Step 6: Executing assignment to Dr. Vikram Malhotra and dispatching encrypted clinical briefing notification.'
     ];
@@ -74,7 +115,7 @@ export const TerritoryAssignmentTab: React.FC<TerritoryAssignmentTabProps> = ({
         if (idx === steps.length - 1) {
           setIsSimulating(false);
           const manipalLead = leads.find(l => l.organizationName.includes('Manipal'));
-          const vikramRep = salesReps.find(r => r.name.includes('Vikram'));
+          const vikramRep = repsList.find(r => r.name.includes('Vikram') && !r.isOnLeave);
           if (manipalLead && vikramRep) {
             onAssignLead(manipalLead.id, vikramRep);
           }
@@ -121,6 +162,36 @@ export const TerritoryAssignmentTab: React.FC<TerritoryAssignmentTabProps> = ({
           </button>
         </div>
 
+        {/* Notification / Toast for leave change */}
+        {leaveMessage && (
+          <div className="mt-4 p-3 rounded-xl bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs flex items-center gap-2 animate-in fade-in duration-200">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span>{leaveMessage}</span>
+          </div>
+        )}
+
+        {/* Leave Status Alert Card */}
+        <div className="mt-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-amber-500/20 text-amber-300">
+              <UserX className="w-5 h-5" />
+            </div>
+            <div>
+              <h4 className="text-xs font-bold text-white">Workforce Leave & High-Priority Auto-Reallocation Active</h4>
+              <p className="text-[11px] text-slate-300">
+                2 Representatives are currently marked <strong>On Leave</strong>. All high-priority hospital opportunities automatically bypass them and route to available matching specialists.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => handleRunHungarianOptimization(true)}
+            disabled={isOptimizing}
+            className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-teal-500 to-cyan-500 text-slate-950 font-bold text-xs whitespace-nowrap shadow-md hover:from-teal-400 hover:to-cyan-400 active:scale-95 transition-all"
+          >
+            {isOptimizing ? 'Reallocating...' : 'Auto-Reallocate High Priority Leads'}
+          </button>
+        </div>
+
         {/* Live Simulation Trace Terminal */}
         {simulationLog.length > 0 && (
           <div className="mt-4 p-3.5 rounded-xl bg-slate-950/80 border border-teal-500/30 font-mono text-xs">
@@ -160,7 +231,7 @@ export const TerritoryAssignmentTab: React.FC<TerritoryAssignmentTabProps> = ({
           </div>
 
           <button
-            onClick={handleRunHungarianOptimization}
+            onClick={() => handleRunHungarianOptimization(false)}
             disabled={isOptimizing}
             className="px-4 py-2 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 text-slate-950 font-bold text-xs hover:from-teal-400 hover:to-emerald-400 active:scale-95 transition-all shadow-md shadow-teal-500/20 flex items-center gap-2 shrink-0"
           >
@@ -248,23 +319,35 @@ export const TerritoryAssignmentTab: React.FC<TerritoryAssignmentTabProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {salesReps.map((rep) => {
-            const workloadPct = Math.round((rep.currentWorkload / rep.maxCapacity) * 100);
-            const isHeavy = workloadPct >= 85;
+          {repsList.map((rep) => {
+            const isLeave = rep.isOnLeave || rep.status === 'On Leave';
+            const workloadPct = rep.maxCapacity > 0 ? Math.round((rep.currentWorkload / rep.maxCapacity) * 100) : 0;
+            const isHeavy = workloadPct >= 85 && !isLeave;
 
             return (
               <div
                 key={rep.id}
-                className="glass-card p-4 rounded-xl border border-slate-800 flex flex-col justify-between"
+                className={`glass-card p-4 rounded-xl border flex flex-col justify-between transition-all ${
+                  isLeave 
+                    ? 'border-slate-800 bg-slate-950/60 opacity-80' 
+                    : 'border-slate-800 hover:border-slate-700'
+                }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div className="flex items-center gap-3">
-                      <img
-                        src={rep.avatar}
-                        alt={rep.name}
-                        className="w-12 h-12 rounded-xl object-cover border border-slate-700"
-                      />
+                      <div className="relative">
+                        <img
+                          src={rep.avatar}
+                          alt={rep.name}
+                          className={`w-12 h-12 rounded-xl object-cover border ${isLeave ? 'border-rose-500/50 grayscale' : 'border-slate-700'}`}
+                        />
+                        {isLeave && (
+                          <span className="absolute -bottom-1 -right-1 p-0.5 rounded-full bg-rose-500 text-slate-950 font-bold">
+                            <UserX className="w-3 h-3" />
+                          </span>
+                        )}
+                      </div>
                       <div>
                         <h4 className="text-sm font-bold text-white">{rep.name}</h4>
                         <p className="text-[11px] text-slate-400">{rep.role}</p>
@@ -274,12 +357,27 @@ export const TerritoryAssignmentTab: React.FC<TerritoryAssignmentTabProps> = ({
                       </div>
                     </div>
 
-                    <span className={`px-2 py-0.5 text-[10px] font-bold rounded ${isHeavy
-                        ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                        : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                    <div className="flex flex-col items-end gap-1.5">
+                      <span className={`px-2 py-0.5 text-[10px] font-bold rounded ${
+                        isLeave
+                          ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                          : isHeavy
+                          ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                          : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                       }`}>
-                      {rep.status}
-                    </span>
+                        {rep.status}
+                      </span>
+                      <button
+                        onClick={() => handleToggleLeave(rep)}
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded transition-all ${
+                          isLeave
+                            ? 'bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 border border-emerald-500/30'
+                            : 'bg-slate-800 text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 border border-slate-700'
+                        }`}
+                      >
+                        {isLeave ? 'Mark Return' : 'Set Leave'}
+                      </button>
+                    </div>
                   </div>
 
                   {/* Specialties */}
@@ -294,16 +392,17 @@ export const TerritoryAssignmentTab: React.FC<TerritoryAssignmentTabProps> = ({
                   {/* Workload Progress Bar */}
                   <div className="space-y-1 mb-3">
                     <div className="flex justify-between text-[11px] text-slate-400">
-                      <span>Workload: {rep.currentWorkload}/{rep.maxCapacity} accounts</span>
-                      <span className={`font-mono font-semibold ${isHeavy ? 'text-rose-400' : 'text-slate-300'}`}>
-                        {workloadPct}%
+                      <span>{isLeave ? 'Status: On Leave (0 accounts)' : `Workload: ${rep.currentWorkload}/${rep.maxCapacity} accounts`}</span>
+                      <span className={`font-mono font-semibold ${isLeave ? 'text-rose-400' : isHeavy ? 'text-rose-400' : 'text-slate-300'}`}>
+                        {isLeave ? 'PAUSED' : `${workloadPct}%`}
                       </span>
                     </div>
                     <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
                       <div
-                        className={`h-full rounded-full transition-all ${isHeavy ? 'bg-rose-500' : 'bg-gradient-to-r from-teal-500 to-emerald-400'
-                          }`}
-                        style={{ width: `${workloadPct}%` }}
+                        className={`h-full rounded-full transition-all ${
+                          isLeave ? 'bg-slate-700 w-0' : isHeavy ? 'bg-rose-500' : 'bg-gradient-to-r from-teal-500 to-emerald-400'
+                        }`}
+                        style={{ width: isLeave ? '0%' : `${workloadPct}%` }}
                       ></div>
                     </div>
                   </div>
@@ -317,7 +416,7 @@ export const TerritoryAssignmentTab: React.FC<TerritoryAssignmentTabProps> = ({
                   </div>
                   <div>
                     <span className="text-[10px] text-slate-400 block font-sans">Active Deals</span>
-                    <span className="font-bold text-white">{rep.activeDealsCount}</span>
+                    <span className="font-bold text-white">{isLeave ? 0 : rep.activeDealsCount}</span>
                   </div>
                   <div>
                     <span className="text-[10px] text-slate-400 block font-sans">Quota</span>

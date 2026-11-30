@@ -28,6 +28,8 @@ class Representative(Base):
     specialty_focus = Column(String, default="Oncology") # Cardiology / Diabetes / Oncology / General
     capacity = Column(Integer, default=40)
     open_leads = Column(Integer, default=0)
+    is_on_leave = Column(Boolean, default=False)
+    leave_reason = Column(String, default="")
 
     leads = relationship("Lead", back_populates="assigned_rep")
 

@@ -58,7 +58,7 @@ export const CustomerPortalDashboard: React.FC<CustomerPortalDashboardProps> = (
 
   return (
     <div className="space-y-6">
-      
+
       {/* Customer Institution Header Banner with Personalized Greeting */}
       <div className="glass-panel p-5 rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 via-teal-950/20 to-slate-900 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
         <div className="flex items-center gap-3.5">
@@ -123,7 +123,7 @@ export const CustomerPortalDashboard: React.FC<CustomerPortalDashboardProps> = (
 
             <div className="space-y-3">
               {inquiries.map((inq) => (
-                <div 
+                <div
                   key={inq.id}
                   className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs"
                 >
@@ -149,7 +149,7 @@ export const CustomerPortalDashboard: React.FC<CustomerPortalDashboardProps> = (
                     <span className="text-[10px] font-mono text-slate-500 block mb-1">
                       Submitted: {inq.submittedDate}
                     </span>
-                    <button 
+                    <button
                       onClick={() => alert(`Connecting with ${inq.assignedRepName}... Instant medical affairs callback triggered.`)}
                       className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 text-[11px] font-semibold transition-all"
                     >
@@ -165,7 +165,7 @@ export const CustomerPortalDashboard: React.FC<CustomerPortalDashboardProps> = (
 
       {activeTab === 'clinical_docs' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          
+
           <div className="glass-card p-5 rounded-xl border border-slate-800 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-2">
@@ -185,7 +185,7 @@ export const CustomerPortalDashboard: React.FC<CustomerPortalDashboardProps> = (
               <span className="text-[10px] text-emerald-400 flex items-center gap-1">
                 <CheckCircle2 className="w-3 h-3" /> CDSCO Form 46 Approved
               </span>
-              <button 
+              <button
                 onClick={() => alert('Downloading verified clinical study protocol...')}
                 className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-500 text-slate-950 font-bold text-xs hover:bg-teal-400 transition-all"
               >
@@ -213,7 +213,7 @@ export const CustomerPortalDashboard: React.FC<CustomerPortalDashboardProps> = (
               <span className="text-[10px] text-emerald-400 flex items-center gap-1">
                 <CheckCircle2 className="w-3 h-3" /> NABL & CAP Compatible
               </span>
-              <button 
+              <button
                 onClick={() => alert('Downloading regulatory dossier package...')}
                 className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-500 text-slate-950 font-bold text-xs hover:bg-teal-400 transition-all"
               >
@@ -243,10 +243,10 @@ export const CustomerPortalDashboard: React.FC<CustomerPortalDashboardProps> = (
                 <h5 className="font-bold text-white">Scientific CME & Webinar Invitations</h5>
                 <p className="text-slate-400 text-[11px]">Receive peer-to-peer oncology symposium invites and tumor board recordings.</p>
               </div>
-              <input 
-                type="checkbox" 
-                checked={consentCME} 
-                onChange={(e) => setConsentCME(e.target.checked)} 
+              <input
+                type="checkbox"
+                checked={consentCME}
+                onChange={(e) => setConsentCME(e.target.checked)}
                 className="w-4 h-4 accent-teal-400 cursor-pointer"
               />
             </div>
@@ -256,10 +256,10 @@ export const CustomerPortalDashboard: React.FC<CustomerPortalDashboardProps> = (
                 <h5 className="font-bold text-white">Phase III Regulatory & Clinical Trial Alerts</h5>
                 <p className="text-slate-400 text-[11px]">Receive instant notification upon CDSCO drug approvals and expanded trial indications.</p>
               </div>
-              <input 
-                type="checkbox" 
-                checked={consentTrials} 
-                onChange={(e) => setConsentTrials(e.target.checked)} 
+              <input
+                type="checkbox"
+                checked={consentTrials}
+                onChange={(e) => setConsentTrials(e.target.checked)}
                 className="w-4 h-4 accent-teal-400 cursor-pointer"
               />
             </div>
@@ -269,10 +269,10 @@ export const CustomerPortalDashboard: React.FC<CustomerPortalDashboardProps> = (
                 <h5 className="font-bold text-white">In-Person Medical Representative Clinical Visits</h5>
                 <p className="text-slate-400 text-[11px]">Authorize Dr. Vikram Malhotra to schedule on-site catheter and assay walkthroughs.</p>
               </div>
-              <input 
-                type="checkbox" 
-                checked={consentVisits} 
-                onChange={(e) => setConsentVisits(e.target.checked)} 
+              <input
+                type="checkbox"
+                checked={consentVisits}
+                onChange={(e) => setConsentVisits(e.target.checked)}
                 className="w-4 h-4 accent-teal-400 cursor-pointer"
               />
             </div>

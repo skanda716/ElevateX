@@ -34,7 +34,17 @@ export const SmartAssignmentModal: React.FC<SmartAssignmentModalProps> = ({
   // 2. Therapeutic specialty match (+35 pts)
   // 3. Workload capacity availability (+20 pts)
   // 4. Rep Win Rate (+10 pts)
+  // 5. Exclude reps on leave (score = -999)
   const rankedReps = reps.map(rep => {
+    if (rep.isOnLeave || rep.status === 'On Leave') {
+      return {
+        ...rep,
+        matchScore: -1,
+        territoryMatch: false,
+        specialtyMatch: false
+      };
+    }
+
     let score = 0;
     const territoryMatch = rep.territory.toLowerCase().includes(lead.territory.toLowerCase().split('&')[0].trim().toLowerCase());
     if (territoryMatch) score += 35;
@@ -58,8 +68,12 @@ export const SmartAssignmentModal: React.FC<SmartAssignmentModalProps> = ({
     };
   }).sort((a, b) => b.matchScore - a.matchScore);
 
+  const availableReps = rankedReps.filter(r => r.matchScore >= 0);
+
   const [selectedRepId, setSelectedRepId] = useState<string>(
-    lead.assignedRepId || rankedReps[0]?.id || ''
+    (lead.assignedRepId && availableReps.some(r => r.id === lead.assignedRepId))
+      ? lead.assignedRepId
+      : availableReps[0]?.id || ''
   );
 
   const handleConfirm = () => {
@@ -109,16 +123,21 @@ export const SmartAssignmentModal: React.FC<SmartAssignmentModalProps> = ({
 
           {rankedReps.map((rep, index) => {
             const isSelected = selectedRepId === rep.id;
-            const isBestMatch = index === 0;
+            const isLeave = rep.isOnLeave || rep.status === 'On Leave';
+            const isBestMatch = index === 0 && !isLeave;
 
             return (
               <div
                 key={rep.id}
-                onClick={() => setSelectedRepId(rep.id)}
-                className={`cursor-pointer p-4 rounded-xl border transition-all ${
-                  isSelected 
-                    ? 'border-teal-500 bg-teal-950/20 shadow-md shadow-teal-500/10' 
-                    : 'border-slate-800/80 bg-slate-900/40 hover:border-slate-700 hover:bg-slate-900/70'
+                onClick={() => {
+                  if (!isLeave) setSelectedRepId(rep.id);
+                }}
+                className={`p-4 rounded-xl border transition-all ${
+                  isLeave
+                    ? 'border-slate-800/40 bg-slate-950/40 opacity-40 cursor-not-allowed'
+                    : isSelected 
+                    ? 'border-teal-500 bg-teal-950/20 shadow-md shadow-teal-500/10 cursor-pointer' 
+                    : 'border-slate-800/80 bg-slate-900/40 hover:border-slate-700 hover:bg-slate-900/70 cursor-pointer'
                 }`}
               >
                 <div className="flex items-start justify-between gap-4">
@@ -133,12 +152,16 @@ export const SmartAssignmentModal: React.FC<SmartAssignmentModalProps> = ({
                     <div>
                       <div className="flex items-center gap-2">
                         <h4 className="text-sm font-bold text-white">{rep.name}</h4>
-                        {isBestMatch && (
+                        {isLeave ? (
+                          <span className="px-2 py-0.5 text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded flex items-center gap-1">
+                            <AlertTriangle className="w-3 h-3 text-rose-400" /> On Leave (Unavailable)
+                          </span>
+                        ) : isBestMatch ? (
                           <span className="px-2 py-0.5 text-[10px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30 rounded flex items-center gap-1">
                             <Sparkles className="w-3 h-3 text-teal-400" /> Top AI Recommendation
                           </span>
-                        )}
-                        {rep.currentWorkload >= rep.maxCapacity - 2 && (
+                        ) : null}
+                        {!isLeave && rep.currentWorkload >= rep.maxCapacity - 2 && (
                           <span className="px-1.5 py-0.5 text-[10px] font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20 rounded flex items-center gap-1">
                             <AlertTriangle className="w-3 h-3" /> High Load
                           </span>
@@ -168,15 +191,23 @@ export const SmartAssignmentModal: React.FC<SmartAssignmentModalProps> = ({
                   <div className="text-right flex flex-col items-end justify-between self-stretch">
                     <div className="flex items-center gap-2">
                       <div className="text-right">
-                        <span className="text-lg font-black text-teal-400">{rep.matchScore}%</span>
-                        <p className="text-[10px] text-slate-400">Match Fit</p>
+                        {isLeave ? (
+                          <span className="text-sm font-bold text-rose-400">On Leave</span>
+                        ) : (
+                          <>
+                            <span className="text-lg font-black text-teal-400">{rep.matchScore}%</span>
+                            <p className="text-[10px] text-slate-400">Match Fit</p>
+                          </>
+                        )}
                       </div>
                       <div className={`w-5 h-5 rounded-full border flex items-center justify-center transition-all ${
-                        isSelected 
+                        isLeave
+                          ? 'border-slate-800 bg-slate-900/50 text-transparent'
+                          : isSelected 
                           ? 'border-teal-500 bg-teal-500 text-slate-950' 
                           : 'border-slate-700 bg-slate-900'
                       }`}>
-                        {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                        {isSelected && !isLeave && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                       </div>
                     </div>
 

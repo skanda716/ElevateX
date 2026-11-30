@@ -28,12 +28,13 @@ export const INITIAL_SALES_REPS: SalesRep[] = [
     territory: 'Mumbai & Western Zone',
     specialties: ['Cardiology', 'Vaccines & Biologics'],
     customerSegment: ['Corporate Hospital Chains', 'Public Health Trusts'],
-    currentWorkload: 18,
+    currentWorkload: 0,
     maxCapacity: 20,
     winRate: 79,
-    activeDealsCount: 9,
+    activeDealsCount: 0,
     quarterlyQuotaAchieved: 94,
-    status: 'High Workload'
+    status: 'On Leave',
+    isOnLeave: true
   },
   {
     id: 'rep-3',
@@ -79,12 +80,13 @@ export const INITIAL_SALES_REPS: SalesRep[] = [
     territory: 'Kolkata & Eastern Hub',
     specialties: ['Neurology', 'Cardiology'],
     customerSegment: ['Academic Medical Centers', 'Government Tenders'],
-    currentWorkload: 8,
+    currentWorkload: 0,
     maxCapacity: 18,
     winRate: 72,
-    activeDealsCount: 4,
+    activeDealsCount: 0,
     quarterlyQuotaAchieved: 88,
-    status: 'Available'
+    status: 'On Leave',
+    isOnLeave: true
   }
 ];
 

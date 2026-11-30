@@ -5,7 +5,15 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.models import Lead, Representative, AssignmentRun, AuditLog
-from app.schemas import RepListItem, AssignCompareResponse, MethodMetrics, AssignBatchRequest, AssignBatchResponse, AssignmentItem
+from app.schemas import (
+    RepListItem,
+    RepLeaveToggleRequest,
+    AssignCompareResponse,
+    MethodMetrics,
+    AssignBatchRequest,
+    AssignBatchResponse,
+    AssignmentItem
+)
 from app.services.assignment import naive_assign, hungarian_assign
 
 router = APIRouter(prefix="/assign", tags=["assignment"])
@@ -26,10 +34,53 @@ def get_reps(db: Session = Depends(get_db)):
             lon=r.lon,
             specialty_focus=r.specialty_focus,
             open_leads=actual_open,
-            capacity=r.capacity
+            capacity=r.capacity,
+            is_on_leave=bool(r.is_on_leave),
+            leave_reason=r.leave_reason or ""
         ))
     db.commit()
     return out
+
+@router.post("/reps/{rep_id}/leave", response_model=RepListItem)
+def set_rep_leave(rep_id: str, payload: RepLeaveToggleRequest, db: Session = Depends(get_db)):
+    rep = db.query(Representative).filter(Representative.id == rep_id).first()
+    if not rep:
+        raise HTTPException(status_code=404, detail="Representative not found")
+
+    rep.is_on_leave = payload.is_on_leave
+    rep.leave_reason = payload.leave_reason if payload.is_on_leave else ""
+
+    # If rep is placed on leave, unassign their open leads so they can be re-assigned
+    reassigned_count = 0
+    if payload.is_on_leave:
+        open_leads = db.query(Lead).filter(Lead.assigned_rep_id == rep.id).all()
+        reassigned_count = len(open_leads)
+        for lead in open_leads:
+            lead.assigned_rep_id = None
+            lead.status = "Unassigned (Leave Reallocation)"
+        rep.open_leads = 0
+
+    audit = AuditLog(
+        user_id="lead-dispatcher",
+        action="REP_LEAVE_TOGGLED",
+        entity="representative",
+        entity_id=f"{rep.name} (on_leave={payload.is_on_leave}, reassigned={reassigned_count})"
+    )
+    db.add(audit)
+    db.commit()
+
+    return RepListItem(
+        id=rep.id,
+        name=rep.name,
+        home_city=rep.home_city,
+        lat=rep.lat,
+        lon=rep.lon,
+        specialty_focus=rep.specialty_focus,
+        open_leads=rep.open_leads,
+        capacity=rep.capacity,
+        is_on_leave=bool(rep.is_on_leave),
+        leave_reason=rep.leave_reason or ""
+    )
 
 @router.get("/compare", response_model=AssignCompareResponse)
 def compare_assignment_methods(db: Session = Depends(get_db)):
@@ -38,7 +89,11 @@ def compare_assignment_methods(db: Session = Depends(get_db)):
     if not unassigned:
         unassigned = db.query(Lead).all()[:15]
 
-    reps = db.query(Representative).all()
+    # Only include active reps not on leave
+    reps = db.query(Representative).filter(Representative.is_on_leave == False).all()
+    if not reps:
+        reps = db.query(Representative).all()
+
     for r in reps:
         r.open_leads = db.query(Lead).filter(Lead.assigned_rep_id == r.id).count()
 
@@ -63,11 +118,27 @@ def compare_assignment_methods(db: Session = Depends(get_db)):
 
 @router.post("/batch", response_model=AssignBatchResponse)
 def run_batch_assignment(payload: AssignBatchRequest, db: Session = Depends(get_db)):
-    unassigned = db.query(Lead).filter(Lead.assigned_rep_id.is_(None)).all()
+    query = db.query(Lead)
+    if payload.priority_only:
+        # Prioritize Hot/High-priority tier leads first
+        unassigned = query.filter(Lead.assigned_rep_id.is_(None), Lead.tier == "Hot").all()
+        if not unassigned:
+            unassigned = query.filter(Lead.assigned_rep_id.is_(None)).all()
+    else:
+        unassigned = query.filter(Lead.assigned_rep_id.is_(None)).all()
+
     if not unassigned:
         unassigned = db.query(Lead).all()[:15]
 
-    reps = db.query(Representative).all()
+    # Filter out reps who are on leave if requested
+    rep_query = db.query(Representative)
+    if payload.exclude_reps_on_leave:
+        reps = rep_query.filter(Representative.is_on_leave == False).all()
+        if not reps:  # fallback if all on leave
+            reps = rep_query.all()
+    else:
+        reps = rep_query.all()
+
     for r in reps:
         r.open_leads = db.query(Lead).filter(Lead.assigned_rep_id == r.id).count()
 
@@ -100,9 +171,9 @@ def run_batch_assignment(payload: AssignBatchRequest, db: Session = Depends(get_
 
     audit = AuditLog(
         user_id="lead-dispatcher",
-        action="BATCH_ASSIGN",
+        action=f"BATCH_ASSIGN_{method.upper()}",
         entity="assignment_run",
-        entity_id=str(run.id or method)
+        entity_id=f"Assigned {len(assignments)} leads across {len(reps)} active reps (excluded on leave)"
     )
     db.add(audit)
     db.commit()

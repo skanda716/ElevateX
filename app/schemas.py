@@ -94,6 +94,12 @@ class RepListItem(BaseModel):
     specialty_focus: str
     open_leads: int
     capacity: int
+    is_on_leave: Optional[bool] = False
+    leave_reason: Optional[str] = None
+
+class RepLeaveToggleRequest(BaseModel):
+    is_on_leave: bool
+    leave_reason: Optional[str] = "Medical / Annual Leave"
 
 class MethodMetrics(BaseModel):
     workload_variance: float
@@ -109,6 +115,8 @@ class AssignCompareResponse(BaseModel):
 
 class AssignBatchRequest(BaseModel):
     method: str = "hungarian"
+    exclude_reps_on_leave: Optional[bool] = True
+    priority_only: Optional[bool] = False
 
 class AssignmentItem(BaseModel):
     lead_id: str
