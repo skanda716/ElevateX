@@ -1,5 +1,8 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from app.db import engine, Base
 from app.routers import leads, assign, dashboard, auth, analytics, integrations
 from app.schemas import HealthResponse
@@ -52,6 +55,18 @@ def health_check():
         }
     )
 
+# Serve built React frontend (dist/) for unified public single-URL cloud deployment
+DIST_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "dist")
+if os.path.isdir(DIST_DIR):
+    assets_dir = os.path.join(DIST_DIR, "assets")
+    if os.path.isdir(assets_dir):
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
+    @app.get("/")
+    def serve_spa_root():
+        return FileResponse(os.path.join(DIST_DIR, "index.html"))
+
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("app.main:app", host="127.0.0.1", port=8000, reload=True)
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run("app.main:app", host="0.0.0.0", port=port, reload=False)

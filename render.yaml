@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: pharmalead-ai-fullstack
+    runtime: docker
+    plan: free
+    region: singapore
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: JWT_SECRET_KEY
+        generateValue: true
+    healthCheckPath: /health

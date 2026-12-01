@@ -1,7 +1,11 @@
 import { Lead, SalesRep } from '../types';
 import { INITIAL_LEADS, INITIAL_SALES_REPS } from '../data/mockData';
 
-const API_BASE = 'http://127.0.0.1:8000';
+export const API_BASE =
+  (import.meta as any).env?.VITE_API_BASE ||
+  (typeof window !== 'undefined' && window.location.port !== '5173' && !window.location.hostname.includes('github.io')
+    ? window.location.origin
+    : 'http://127.0.0.1:8000');
 
 let authBearerToken: string | null =
   typeof window !== 'undefined' ? window.localStorage.getItem('pharmalead_jwt') : null;

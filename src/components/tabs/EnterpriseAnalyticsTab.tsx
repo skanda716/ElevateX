@@ -15,7 +15,7 @@ import {
   GitBranch,
   FileJson
 } from 'lucide-react';
-import { apiService } from '../../services/api';
+import { apiService, API_BASE } from '../../services/api';
 import { Lead, SalesRep } from '../../types';
 
 interface EnterpriseAnalyticsTabProps {
@@ -117,7 +117,7 @@ export const EnterpriseAnalyticsTab: React.FC<EnterpriseAnalyticsTabProps> = ({
 
         <div className="flex flex-wrap items-center gap-2.5">
           <a
-            href="http://127.0.0.1:8000/analytics/plotly-report"
+            href={`${API_BASE}/analytics/plotly-report`}
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-500 text-slate-950 font-bold text-xs hover:bg-teal-400 transition-all shadow-md"
@@ -126,7 +126,7 @@ export const EnterpriseAnalyticsTab: React.FC<EnterpriseAnalyticsTabProps> = ({
             Open Live Plotly Report
           </a>
           <a
-            href="http://127.0.0.1:8000/analytics/export/csv"
+            href={`${API_BASE}/analytics/export/csv`}
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 font-semibold text-xs transition-all"
           >
             <Download className="w-3.5 h-3.5 text-cyan-400" />
@@ -301,7 +301,7 @@ export const EnterpriseAnalyticsTab: React.FC<EnterpriseAnalyticsTabProps> = ({
               <h3 className="text-sm font-bold text-white">n8n &amp; Power Automate Workflows</h3>
             </div>
             <a
-              href="http://127.0.0.1:8000/integrations/automation/n8n-blueprint"
+              href={`${API_BASE}/integrations/automation/n8n-blueprint`}
               target="_blank"
               rel="noreferrer"
               className="text-[10px] font-semibold text-cyan-400 hover:underline flex items-center gap-1"
