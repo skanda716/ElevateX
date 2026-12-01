@@ -183,8 +183,8 @@ export const AIQualificationTab: React.FC<AIQualificationTabProps> = ({
                     key={l.id}
                     onClick={() => setSelectedLeadId(l.id)}
                     className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${isSelected
-                        ? 'border-teal-500 bg-teal-950/20 shadow-sm'
-                        : 'border-slate-800/80 bg-slate-900/50 hover:border-slate-700'
+                      ? 'border-teal-500 bg-teal-950/20 shadow-sm'
+                      : 'border-slate-800/80 bg-slate-900/50 hover:border-slate-700'
                       }`}
                   >
                     <div className="flex items-center gap-3">
@@ -195,7 +195,7 @@ export const AIQualificationTab: React.FC<AIQualificationTabProps> = ({
                         <div className="flex items-center gap-2">
                           <h4 className="text-xs font-bold text-white">{l.organizationName}</h4>
                           <span className={`px-1.5 py-0.2 text-[9px] font-bold rounded ${l.tier === 'Hot' ? 'bg-emerald-500/20 text-emerald-400' :
-                              l.tier === 'Warm' ? 'bg-amber-500/20 text-amber-400' : 'bg-slate-700 text-slate-300'
+                            l.tier === 'Warm' ? 'bg-amber-500/20 text-amber-400' : 'bg-slate-700 text-slate-300'
                             }`}>
                             {l.tier}
                           </span>

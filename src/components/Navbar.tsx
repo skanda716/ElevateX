@@ -170,13 +170,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             </p>
           )}
           <div
-            className={`flex items-center ${compact ? 'justify-center p-2.5' : 'gap-2.5 px-3 py-2.5'} rounded-xl border ${
-              currentRole === 'management'
+            className={`flex items-center ${compact ? 'justify-center p-2.5' : 'gap-2.5 px-3 py-2.5'} rounded-xl border ${currentRole === 'management'
                 ? 'bg-teal-500/10 border-teal-500/30 text-teal-300'
                 : currentRole === 'rep'
                   ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                   : 'bg-cyan-500/10 border-cyan-500/30 text-cyan-300'
-            }`}
+              }`}
           >
             {currentRole === 'management' && <Users className="w-4 h-4 shrink-0 text-teal-400" />}
             {currentRole === 'rep' && <Briefcase className="w-4 h-4 shrink-0 text-emerald-400" />}
@@ -215,8 +214,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onClick={() => handleSelectMgmtTab(tab.id)}
                     title={tab.label}
                     className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2 rounded-xl text-xs font-semibold transition-all ${isActive
-                        ? 'bg-teal-500/15 text-teal-400 border border-teal-500/30'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
+                      ? 'bg-teal-500/15 text-teal-400 border border-teal-500/30'
+                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
                       }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
@@ -247,11 +246,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setMobileOpen(false);
                     }}
                     title={tab.label}
-                    className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2 rounded-xl text-xs font-semibold transition-all ${
-                      isActive
+                    className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2 rounded-xl text-xs font-semibold transition-all ${isActive
                         ? 'bg-teal-500/15 text-teal-400 border border-teal-500/30 font-bold'
                         : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
-                    }`}
+                      }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
                     {!compact && <span className="truncate">{tab.label}</span>}
@@ -279,8 +277,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onClick={() => handleSelectCustomerTab(tab.id)}
                     title={tab.label}
                     className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2 rounded-xl text-xs font-semibold transition-all ${isActive
-                        ? 'bg-teal-500/15 text-teal-400 border border-teal-500/30'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
+                      ? 'bg-teal-500/15 text-teal-400 border border-teal-500/30'
+                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
                       }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
@@ -361,8 +359,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
             title={t.settings}
             className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-2.5 px-3'} py-2.5 text-xs font-semibold rounded-xl transition-all ${isSettingsOpen
-                ? 'bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-500/20'
-                : 'bg-slate-900/70 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700'
+              ? 'bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-500/20'
+              : 'bg-slate-900/70 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700'
               }`}
           >
             <Settings className="w-4 h-4 shrink-0" />
@@ -375,8 +373,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           {compact ? (
             <div
               className={`flex items-center justify-center p-2 rounded-xl border text-[10px] ${backendOnline
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                  : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
                 }`}
               title={backendOnline ? 'Backend API: Online (Port 8000)' : 'Backend API: Offline'}
             >
@@ -385,8 +383,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           ) : (
             <div
               className={`flex items-center justify-between px-3 py-2 rounded-xl border text-[10px] font-medium transition-all ${backendOnline
-                  ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300'
-                  : 'bg-amber-950/40 border-amber-500/30 text-amber-300'
+                ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300'
+                : 'bg-amber-950/40 border-amber-500/30 text-amber-300'
                 }`}
             >
               <div className="flex items-center gap-2 min-w-0">
@@ -459,8 +457,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={onOpenSettings}
             className={`p-2 rounded-lg border transition-all ${isSettingsOpen
-                ? 'bg-teal-500 text-slate-950 border-teal-500'
-                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+              ? 'bg-teal-500 text-slate-950 border-teal-500'
+              : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
               }`}
             title={t.settings}
           >

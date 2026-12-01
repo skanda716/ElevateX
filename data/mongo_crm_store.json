@@ -1,0 +1,78 @@
+{
+  "clinical_notes": [
+    {
+      "raw_preview": "Met Dr. Asha Menon at Apollo Cancer Center Bengaluru (500 beds) oncology urgent tender",
+      "extracted": {
+        "doctor_name": "Dr. Asha Menon",
+        "hospital_name": "Asha Menon at Apollo Cancer Center",
+        "city": "Bengaluru",
+        "specialty": "Oncology",
+        "specialty_confidence": 0.99,
+        "beds": 500,
+        "email": "",
+        "phone": "",
+        "urgency_intent": "Immediate (0-30d)",
+        "urgency_signals": [
+          "urgent",
+          "tender"
+        ]
+      },
+      "engine": "Scikit-learn TF-IDF + Clinical NER (spaCy/HuggingFace compatible)",
+      "timestamp": "2026-12-01T03:28:23.677162Z"
+    }
+  ],
+  "crm_sync_logs": [
+    {
+      "crm_provider": "Veeva Vault CRM",
+      "protocol": "REST API v2 / JSON",
+      "sync_direction": "Bi-Directional REST",
+      "records_synced": 90,
+      "hot_opportunities_pushed": 46,
+      "status": "200 OK - Synced",
+      "synced_at": "2026-12-01T03:28:25.557244Z",
+      "timestamp": "2026-12-01T03:28:25.557244Z"
+    }
+  ],
+  "automation_events": [
+    {
+      "event_type": "lead.hot_detected",
+      "engine": "n8n / Power Automate",
+      "delivery_status": "executed_locally",
+      "payload": {
+        "message": "Manual workflow trigger from Executive Dashboard",
+        "source": "PharmaLead Command Center"
+      },
+      "timestamp": "2026-12-01T03:28:25.600860Z"
+    },
+    {
+      "event_type": "lead.scored >= 0.70",
+      "engine": "n8n / Power Automate",
+      "delivery_status": "executed_locally",
+      "payload": {
+        "message": "Triggered Hot Lead Instant Rep Routing & SMS/Email Alert",
+        "source": "PharmaLead Command Center"
+      },
+      "timestamp": "2026-12-01T03:32:15.349778Z"
+    },
+    {
+      "event_type": "lead.scored >= 0.70",
+      "engine": "n8n / Power Automate",
+      "delivery_status": "executed_locally",
+      "payload": {
+        "message": "Triggered Hot Lead Instant Rep Routing & SMS/Email Alert",
+        "source": "PharmaLead Command Center"
+      },
+      "timestamp": "2026-12-01T03:32:16.512738Z"
+    },
+    {
+      "event_type": "lead.scored >= 0.70",
+      "engine": "n8n / Power Automate",
+      "delivery_status": "executed_locally",
+      "payload": {
+        "message": "Triggered Hot Lead Instant Rep Routing & SMS/Email Alert",
+        "source": "PharmaLead Command Center"
+      },
+      "timestamp": "2026-12-01T03:32:17.946447Z"
+    }
+  ]
+}
