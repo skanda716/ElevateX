@@ -1,0 +1,28 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: pharmalead-ai-backend
+  labels:
+    cloud.googleapis.com/location: asia-south1
+spec:
+  template:
+    spec:
+      containers:
+        - image: gcr.io/pharmalead-ai/backend:v2.0
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: pharmalead-pg-secret
+                  key: uri
+            - name: MONGODB_URI
+              valueFrom:
+                secretKeyRef:
+                  name: pharmalead-mongo-secret
+                  key: uri
+          resources:
+            limits:
+              cpu: "2"
+              memory: 2Gi

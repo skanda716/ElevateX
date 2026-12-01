@@ -55,6 +55,7 @@ export type ManagementTab =
   | 'assignment'
   | 'pipeline'
   | 'copilot'
+  | 'analytics'
   | 'compliance';
 
 export type RepTab = 'accounts' | 'route' | 'copilot' | 'performance';

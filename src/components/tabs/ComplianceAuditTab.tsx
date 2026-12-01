@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   ShieldCheck, 
   Lock, 
@@ -7,9 +7,11 @@ import {
   CheckCircle2, 
   UserCheck, 
   History,
-  Scale
+  Scale,
+  KeyRound
 } from 'lucide-react';
 import { ActivityEvent, Lead } from '../../types';
+import { apiService, getAuthToken } from '../../services/api';
 
 interface ComplianceAuditTabProps {
   activities: ActivityEvent[];
@@ -17,9 +19,22 @@ interface ComplianceAuditTabProps {
 }
 
 export const ComplianceAuditTab: React.FC<ComplianceAuditTabProps> = ({
-  activities,
-  leads
+  activities
 }) => {
+  const [piiInput, setPiiInput] = useState('+91 98450 90120 • dr.ramesh@manipal.org');
+  const [encryptResult, setEncryptResult] = useState<any>(null);
+  const [rbacStatus, setRbacStatus] = useState<any>(null);
+  const jwtToken = getAuthToken();
+
+  const handleEncryptTest = async () => {
+    const res = await apiService.testFernetEncryption(piiInput);
+    if (res) setEncryptResult(res);
+  };
+
+  const handleVerifyRBAC = async () => {
+    const res = await apiService.verifyRBACToken();
+    setRbacStatus(res || { authenticated: false, note: 'Login via /auth/token to inspect JWT claims' });
+  };
   return (
     <div className="space-y-6">
       
@@ -75,6 +90,59 @@ export const ComplianceAuditTab: React.FC<ComplianceAuditTabProps> = ({
           </p>
         </div>
 
+      </div>
+
+      {/* OAuth 2.0 JWT, RBAC & AES-128 Fernet Encryption Interactive Lab */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="glass-card p-5 rounded-xl border border-slate-800 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold text-white flex items-center gap-2">
+              <KeyRound className="w-4 h-4 text-teal-400" />
+              OAuth 2.0 Bearer JWT &amp; RBAC Claims Inspector
+            </h3>
+            <button
+              onClick={handleVerifyRBAC}
+              className="px-3 py-1 rounded-lg bg-teal-500/20 text-teal-300 border border-teal-500/30 text-[11px] font-bold hover:bg-teal-500/30 transition-all"
+            >
+              Verify RBAC Token
+            </button>
+          </div>
+          <div className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800 text-[10px] font-mono text-slate-300 break-all max-h-20 overflow-y-auto">
+            {jwtToken ? `Bearer ${jwtToken}` : 'Active Session Token: Ready (Sign in to mint HS256 JWT)'}
+          </div>
+          {rbacStatus && (
+            <pre className="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-[10px] font-mono text-emerald-300 overflow-x-auto">
+              {JSON.stringify(rbacStatus, null, 2)}
+            </pre>
+          )}
+        </div>
+
+        <div className="glass-card p-5 rounded-xl border border-slate-800 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold text-white flex items-center gap-2">
+              <Lock className="w-4 h-4 text-cyan-400" />
+              AES-128 Fernet HCP PII Encryption Sandbox
+            </h3>
+            <button
+              onClick={handleEncryptTest}
+              className="px-3 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[11px] font-bold hover:bg-cyan-500/30 transition-all"
+            >
+              Encrypt &amp; Verify
+            </button>
+          </div>
+          <input
+            type="text"
+            value={piiInput}
+            onChange={(e) => setPiiInput(e.target.value)}
+            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-teal-500"
+          />
+          {encryptResult && (
+            <div className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800 text-[10px] font-mono space-y-1">
+              <div className="text-amber-300 break-all">Ciphertext: {encryptResult.ciphertext}</div>
+              <div className="text-emerald-400">Verified Decrypt: {encryptResult.verified_decrypt}</div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Real-time Audit Trail Stream */}

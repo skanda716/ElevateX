@@ -12,14 +12,15 @@ _analyzer = None
 _anonymizer = None
 
 try:
-    from presidio_analyzer import AnalyzerEngine, PatternRecognizer, Pattern
-    from presidio_anonymizer import AnonymizerEngine
-    _analyzer = AnalyzerEngine()
-    _anonymizer = AnonymizerEngine()
-    # Add custom Indian mobile pattern recognizer
-    phone_pattern = Pattern(name="indian_phone", regex=r'(?:\+91[\-\s]?)?[6-9]\d{9}', score=0.85)
-    _analyzer.registry.add_recognizer(PatternRecognizer(supported_entity="PHONE_NUMBER", patterns=[phone_pattern]))
-    _presidio_loaded = True
+    import spacy
+    if spacy.util.is_package("en_core_web_sm") or spacy.util.is_package("en_core_web_lg"):
+        from presidio_analyzer import AnalyzerEngine, PatternRecognizer, Pattern
+        from presidio_anonymizer import AnonymizerEngine
+        _analyzer = AnalyzerEngine()
+        _anonymizer = AnonymizerEngine()
+        phone_pattern = Pattern(name="indian_phone", regex=r'(?:\+91[\-\s]?)?[6-9]\d{9}', score=0.85)
+        _analyzer.registry.add_recognizer(PatternRecognizer(supported_entity="PHONE_NUMBER", patterns=[phone_pattern]))
+        _presidio_loaded = True
 except Exception:
     _presidio_loaded = False
 

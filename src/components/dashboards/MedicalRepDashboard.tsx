@@ -22,10 +22,12 @@ import {
   BarChart3,
   Flame,
   ShieldCheck,
-  Compass
+  Compass,
+  Smartphone
 } from 'lucide-react';
 import { Lead, SalesRep, RepVisitTask, RepTab, UserProfile } from '../../types';
 import { INITIAL_REP_VISITS } from '../../data/mockData';
+import { apiService } from '../../services/api';
 
 interface MedicalRepDashboardProps {
   currentRep: SalesRep;
@@ -51,6 +53,17 @@ export const MedicalRepDashboard: React.FC<MedicalRepDashboardProps> = ({
   const [selectedVisitId, setSelectedVisitId] = useState<string>(visits[0]?.id || '');
   const [searchTerm, setSearchTerm] = useState('');
   const [activeFilter, setActiveFilter] = useState<'all' | 'hot' | 'stalled'>('all');
+  const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
+  const [mobileSyncData, setMobileSyncData] = useState<any>(null);
+
+  const handleToggleMobileApp = async () => {
+    const next = !mobilePreviewOpen;
+    setMobilePreviewOpen(next);
+    if (next) {
+      const res = await apiService.fetchMobileSync(currentRep.id);
+      if (res) setMobileSyncData(res);
+    }
+  };
 
   // Leads assigned to this specific medical representative
   const myAssignedLeads = leads.filter(l =>
@@ -125,6 +138,18 @@ export const MedicalRepDashboard: React.FC<MedicalRepDashboardProps> = ({
           </div>
 
           <button
+            onClick={handleToggleMobileApp}
+            className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+              mobilePreviewOpen
+                ? 'bg-cyan-500 text-slate-950 border-cyan-400'
+                : 'bg-slate-800 text-cyan-300 border-slate-700 hover:bg-slate-700'
+            }`}
+          >
+            <Smartphone className="w-4 h-4" />
+            <span>{mobilePreviewOpen ? 'Close Mobile App' : 'Mobile App Mode'}</span>
+          </button>
+
+          <button
             onClick={() => onOpenCopilot(myAssignedLeads[0] || leads[0])}
             className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-teal-500 text-slate-950 text-xs font-bold hover:bg-teal-400 active:scale-95 transition-all shadow-md shadow-teal-500/20"
           >
@@ -133,6 +158,44 @@ export const MedicalRepDashboard: React.FC<MedicalRepDashboardProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Mobile Companion App Mode (React Native / Flutter Field Preview) */}
+      {mobilePreviewOpen && (
+        <div className="glass-panel p-5 rounded-2xl border border-cyan-500/30 bg-slate-950/90 flex flex-col items-center">
+          <div className="w-full max-w-sm rounded-[2rem] border-4 border-slate-800 bg-slate-900 p-4 shadow-2xl space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+              <div className="flex items-center gap-2">
+                <Smartphone className="w-4 h-4 text-cyan-400" />
+                <span className="text-xs font-bold text-white">PharmaLead Mobile (RN / Flutter)</span>
+              </div>
+              <span className="text-[10px] font-mono text-emerald-400">REST Synced</span>
+            </div>
+            <p className="text-[11px] text-slate-400">
+              Syncing priority stops for <strong className="text-teal-300">{displayName}</strong> via <code>/integrations/mobile/sync</code>:
+            </p>
+            <div className="space-y-2 max-h-60 overflow-y-auto">
+              {(mobileSyncData?.priority_stops || myAssignedLeads.slice(0, 4).map(l => ({
+                lead_id: l.id,
+                doctor: l.contactPerson,
+                hospital: l.organizationName,
+                city: l.territory,
+                tier: l.tier,
+                score: l.qualificationScore / 100
+              }))).map((stop: any, idx: number) => (
+                <div key={idx} className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
+                  <div>
+                    <div className="font-bold text-white">{stop.hospital}</div>
+                    <div className="text-[10px] text-slate-400">{stop.doctor} • {stop.city}</div>
+                  </div>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-500/20 text-teal-300">
+                    {stop.tier}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Standalone Route & Hospital Visits Tab */}
       {activeTab === 'route' && (

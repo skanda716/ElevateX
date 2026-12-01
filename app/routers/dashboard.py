@@ -4,6 +4,8 @@ from app.db import get_db
 from app.models import Lead, Representative, AssignmentRun, AuditLog
 from app.schemas import DashboardStats
 
+from app.services.ml_model import ml_scoring_engine
+
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
 @router.get("/stats", response_model=DashboardStats)
@@ -40,10 +42,11 @@ def get_dashboard_stats(db: Session = Depends(get_db)):
     ]
 
     model_metrics = {
-        "auc_roc": 0.88,
-        "precision": 0.84,
-        "recall": 0.81,
-        "f1": 0.82,
+        "engine": ml_scoring_engine.metrics["engine"],
+        "auc_roc": ml_scoring_engine.metrics["auc_roc"],
+        "precision": ml_scoring_engine.metrics["precision"],
+        "recall": ml_scoring_engine.metrics["recall"],
+        "f1": ml_scoring_engine.metrics["f1"],
         "total_scored_leads": len(leads)
     }
 

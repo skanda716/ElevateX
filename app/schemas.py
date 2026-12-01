@@ -3,9 +3,12 @@ from pydantic import BaseModel, Field
 
 class HealthResponse(BaseModel):
     status: str = "ok"
-    llm_mode: str = "template"
+    version: Optional[str] = "2.0.0"
+    database: Optional[str] = "connected"
+    llm_mode: str = "openai_azure_ready_guardrail_template"
     privacy_engine: str = "presidio"
     model_loaded: bool = True
+    components: Optional[Dict[str, str]] = None
 
 class ScoreFactor(BaseModel):
     feature: str

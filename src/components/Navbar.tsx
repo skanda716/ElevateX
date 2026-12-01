@@ -53,7 +53,8 @@ const MANAGEMENT_TABS: { id: ManagementTab; label: string; icon: React.Component
   { id: 'assignment', label: 'Intelligent Territory Assignment', icon: UserCheck },
   { id: 'copilot', label: 'GenAI Detailing & Copilot', icon: Sparkles },
   { id: 'pipeline', label: 'Opportunity & Deal Prediction', icon: TrendingUp },
-  { id: 'compliance', label: 'Compliance & Audit Logs', icon: ShieldCheck }
+  { id: 'analytics', label: 'Plotly BI, CRM & n8n Hub', icon: Layers },
+  { id: 'compliance', label: 'Security, OAuth2 & Audit Logs', icon: ShieldCheck }
 ];
 
 const REP_TABS: { id: RepTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [

@@ -3,11 +3,35 @@ import { INITIAL_LEADS, INITIAL_SALES_REPS } from '../data/mockData';
 
 const API_BASE = 'http://127.0.0.1:8000';
 
+let authBearerToken: string | null =
+  typeof window !== 'undefined' ? window.localStorage.getItem('pharmalead_jwt') : null;
+
+export function setAuthToken(token: string | null) {
+  authBearerToken = token;
+  if (typeof window !== 'undefined') {
+    if (token) window.localStorage.setItem('pharmalead_jwt', token);
+    else window.localStorage.removeItem('pharmalead_jwt');
+  }
+}
+
+export function getAuthToken(): string | null {
+  return authBearerToken;
+}
+
+function authHeaders(): Record<string, string> {
+  const h: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (authBearerToken) h['Authorization'] = `Bearer ${authBearerToken}`;
+  return h;
+}
+
 export interface BackendHealth {
   status: string;
+  version?: string;
+  database?: string;
   llm_mode: string;
   privacy_engine: string;
   model_loaded: boolean;
+  components?: Record<string, string>;
 }
 
 export interface AssignmentComparison {
@@ -226,8 +250,149 @@ export const apiService = {
     try {
       const res = await fetch(`${API_BASE}/leads/${leadId}/summary`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({ force })
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  async loginOAuth2(role: string, email?: string, name?: string) {
+    try {
+      const res = await fetch(`${API_BASE}/auth/token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email || `${role}@pharmalead.ai`,
+          role,
+          name
+        })
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data.access_token) setAuthToken(data.access_token);
+      return data;
+    } catch {
+      return null;
+    }
+  },
+
+  async verifyRBACToken() {
+    try {
+      const res = await fetch(`${API_BASE}/auth/me`, {
+        headers: authHeaders()
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  async testFernetEncryption(plaintext: string) {
+    try {
+      const res = await fetch(`${API_BASE}/auth/encrypt-demo`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ plaintext })
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  async extractNLP(rawText: string) {
+    try {
+      const res = await fetch(`${API_BASE}/integrations/nlp/extract`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ raw_text: rawText })
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  async fetchPlotlyAnalytics() {
+    try {
+      const res = await fetch(`${API_BASE}/analytics/plotly`, { headers: authHeaders() });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  async fetchMLMetrics() {
+    try {
+      const res = await fetch(`${API_BASE}/analytics/ml-metrics`, { headers: authHeaders() });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  async syncCRM(crmProvider: string) {
+    try {
+      const res = await fetch(`${API_BASE}/integrations/crm/sync`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ crm_provider: crmProvider })
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  async fetchCRMAndWorkflows() {
+    try {
+      const [crmRes, wfRes, stackRes] = await Promise.all([
+        fetch(`${API_BASE}/integrations/crm/logs`, { headers: authHeaders() }),
+        fetch(`${API_BASE}/integrations/automation/workflows`, { headers: authHeaders() }),
+        fetch(`${API_BASE}/integrations/stack-status`, { headers: authHeaders() })
+      ]);
+      return {
+        crm: crmRes.ok ? await crmRes.json() : null,
+        workflows: wfRes.ok ? await wfRes.json() : null,
+        stack: stackRes.ok ? await stackRes.json() : null
+      };
+    } catch {
+      return { crm: null, workflows: null, stack: null };
+    }
+  },
+
+  async triggerAutomation(eventType: string, message: string, webhookUrl?: string) {
+    try {
+      const res = await fetch(`${API_BASE}/integrations/automation/trigger`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({
+          event_type: eventType,
+          message,
+          webhook_url: webhookUrl || undefined
+        })
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  async fetchMobileSync(repId: string) {
+    try {
+      const res = await fetch(`${API_BASE}/integrations/mobile/sync?rep_id=${encodeURIComponent(repId)}`, {
+        headers: authHeaders()
       });
       if (!res.ok) return null;
       return await res.json();

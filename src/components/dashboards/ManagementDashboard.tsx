@@ -20,6 +20,7 @@ import { TerritoryAssignmentTab } from '../tabs/TerritoryAssignmentTab';
 import { OpportunityPipelineTab } from '../tabs/OpportunityPipelineTab';
 import { GenAIAccelerationTab } from '../tabs/GenAIAccelerationTab';
 import { ComplianceAuditTab } from '../tabs/ComplianceAuditTab';
+import { EnterpriseAnalyticsTab } from '../tabs/EnterpriseAnalyticsTab';
 
 interface ManagementDashboardProps {
   leads: Lead[];
@@ -660,6 +661,13 @@ export const ManagementDashboard: React.FC<ManagementDashboardProps> = ({
         <GenAIAccelerationTab
           leads={leads}
           onSelectLead={onSelectLead}
+        />
+      )}
+
+      {mgmtTab === 'analytics' && (
+        <EnterpriseAnalyticsTab
+          leads={leads}
+          salesReps={salesReps}
         />
       )}
 

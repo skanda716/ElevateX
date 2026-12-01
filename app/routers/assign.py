@@ -15,6 +15,7 @@ from app.schemas import (
     AssignmentItem
 )
 from app.services.assignment import naive_assign, hungarian_assign
+from app.services.automation import trigger_workflow
 
 router = APIRouter(prefix="/assign", tags=["assignment"])
 
@@ -68,6 +69,13 @@ def set_rep_leave(rep_id: str, payload: RepLeaveToggleRequest, db: Session = Dep
     )
     db.add(audit)
     db.commit()
+
+    trigger_workflow("rep.leave_reassigned" if payload.is_on_leave else "rep.returned", {
+        "rep_id": rep.id,
+        "rep_name": rep.name,
+        "is_on_leave": payload.is_on_leave,
+        "leads_unassigned": reassigned_count
+    })
 
     return RepListItem(
         id=rep.id,

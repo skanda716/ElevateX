@@ -16,7 +16,7 @@ import { SmartAssignmentModal } from './components/SmartAssignmentModal';
 import { GenAICopilotDrawer } from './components/GenAICopilotDrawer';
 import { INITIAL_LEADS, INITIAL_SALES_REPS, INITIAL_ACTIVITIES } from './data/mockData';
 import { LANGUAGE_OPTIONS } from './i18n/translations';
-import { apiService } from './services/api';
+import { apiService, setAuthToken } from './services/api';
 import {
   Lead,
   SalesRep,
@@ -99,6 +99,7 @@ export const App: React.FC = () => {
     if (typeof window !== 'undefined') {
       window.localStorage.setItem('pharmalead_auth', 'true');
     }
+    apiService.loginOAuth2(role, userEmail, userName);
     if (userName || userEmail) {
       setProfiles(prev => ({
         ...prev,
@@ -116,6 +117,7 @@ export const App: React.FC = () => {
   const handleLogout = () => {
     setIsAuthenticated(false);
     setIsSettingsOpen(false);
+    setAuthToken(null);
     if (typeof window !== 'undefined') {
       window.localStorage.removeItem('pharmalead_auth');
     }
